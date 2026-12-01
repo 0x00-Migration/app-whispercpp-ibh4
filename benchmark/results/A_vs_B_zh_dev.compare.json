@@ -1,0 +1,502 @@
+{
+  "baseline_file": "benchmark/results/A_dev.csv",
+  "candidate_file": "benchmark/results/B_zhprompt_dev.csv",
+  "baseline": {
+    "zh": {
+      "samples": 30,
+      "ref_units": 931,
+      "errors": 162,
+      "wer_cer": 0.17400644468313642,
+      "rtf": 0.17181352857327975,
+      "median_latency": 1.7377,
+      "p95_latency": 2.0423,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 308.68,
+      "wall_seconds": 53.035399999999996,
+      "raw_cer": 0.17722878625134264
+    },
+    "all": {
+      "samples": 60,
+      "ref_units": 1530,
+      "errors": 198,
+      "wer_cer": 0.12941176470588237,
+      "rtf": 0.19195823442066345,
+      "median_latency": 1.7315,
+      "p95_latency": 2.0423,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 528.6649999999998,
+      "wall_seconds": 101.48160000000001,
+      "raw_cer": 0.17722878625134264
+    }
+  },
+  "candidate": {
+    "zh": {
+      "samples": 30,
+      "ref_units": 931,
+      "errors": 155,
+      "wer_cer": 0.16648764769065522,
+      "rtf": 0.1744816638590126,
+      "median_latency": 1.743,
+      "p95_latency": 2.1426,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 308.68,
+      "wall_seconds": 53.85900000000001,
+      "raw_cer": 0.16756176154672395
+    },
+    "all": {
+      "samples": 30,
+      "ref_units": 931,
+      "errors": 155,
+      "wer_cer": 0.16648764769065522,
+      "rtf": 0.1744816638590126,
+      "median_latency": 1.743,
+      "p95_latency": 2.1426,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 308.68,
+      "wall_seconds": 53.85900000000001,
+      "raw_cer": 0.16756176154672395
+    }
+  },
+  "paired": {
+    "zh": {
+      "paired_samples": 30,
+      "improved": 9,
+      "worse": 8,
+      "same": 13,
+      "details": [
+        {
+          "id": "FLEURS-1513",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 5,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1521",
+          "language": "zh",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1526",
+          "language": "zh",
+          "errors_before": 5,
+          "errors_after": 4,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1531",
+          "language": "zh",
+          "errors_before": 18,
+          "errors_after": 17,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1533",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 3,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1539",
+          "language": "zh",
+          "errors_before": 9,
+          "errors_after": 7,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1540",
+          "language": "zh",
+          "errors_before": 8,
+          "errors_after": 7,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1551",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 0,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1552",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1554",
+          "language": "zh",
+          "errors_before": 8,
+          "errors_after": 9,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1558",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1561",
+          "language": "zh",
+          "errors_before": 12,
+          "errors_after": 13,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1565",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1566",
+          "language": "zh",
+          "errors_before": 10,
+          "errors_after": 5,
+          "delta": -5
+        },
+        {
+          "id": "FLEURS-1575",
+          "language": "zh",
+          "errors_before": 6,
+          "errors_after": 6,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1587",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1592",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1597",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1605",
+          "language": "zh",
+          "errors_before": 10,
+          "errors_after": 9,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1610",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1611",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 4,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1612",
+          "language": "zh",
+          "errors_before": 12,
+          "errors_after": 9,
+          "delta": -3
+        },
+        {
+          "id": "FLEURS-1629",
+          "language": "zh",
+          "errors_before": 6,
+          "errors_after": 6,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1630",
+          "language": "zh",
+          "errors_before": 15,
+          "errors_after": 16,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1633",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 2,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1639",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1640",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1647",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 6,
+          "delta": 2
+        },
+        {
+          "id": "FLEURS-1648",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1657",
+          "language": "zh",
+          "errors_before": 0,
+          "errors_after": 2,
+          "delta": 2
+        }
+      ]
+    },
+    "all": {
+      "paired_samples": 30,
+      "improved": 9,
+      "worse": 8,
+      "same": 13,
+      "details": [
+        {
+          "id": "FLEURS-1513",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 5,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1521",
+          "language": "zh",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1526",
+          "language": "zh",
+          "errors_before": 5,
+          "errors_after": 4,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1531",
+          "language": "zh",
+          "errors_before": 18,
+          "errors_after": 17,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1533",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 3,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1539",
+          "language": "zh",
+          "errors_before": 9,
+          "errors_after": 7,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1540",
+          "language": "zh",
+          "errors_before": 8,
+          "errors_after": 7,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1551",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 0,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1552",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1554",
+          "language": "zh",
+          "errors_before": 8,
+          "errors_after": 9,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1558",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1561",
+          "language": "zh",
+          "errors_before": 12,
+          "errors_after": 13,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1565",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1566",
+          "language": "zh",
+          "errors_before": 10,
+          "errors_after": 5,
+          "delta": -5
+        },
+        {
+          "id": "FLEURS-1575",
+          "language": "zh",
+          "errors_before": 6,
+          "errors_after": 6,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1587",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1592",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1597",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1605",
+          "language": "zh",
+          "errors_before": 10,
+          "errors_after": 9,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1610",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1611",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 4,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1612",
+          "language": "zh",
+          "errors_before": 12,
+          "errors_after": 9,
+          "delta": -3
+        },
+        {
+          "id": "FLEURS-1629",
+          "language": "zh",
+          "errors_before": 6,
+          "errors_after": 6,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1630",
+          "language": "zh",
+          "errors_before": 15,
+          "errors_after": 16,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1633",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 2,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1639",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1640",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1647",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 6,
+          "delta": 2
+        },
+        {
+          "id": "FLEURS-1648",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1657",
+          "language": "zh",
+          "errors_before": 0,
+          "errors_after": 2,
+          "delta": 2
+        }
+      ]
+    }
+  }
+}

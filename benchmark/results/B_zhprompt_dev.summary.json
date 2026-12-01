@@ -1,0 +1,101 @@
+{
+  "zh": {
+    "samples": 30,
+    "ref_units": 931,
+    "substitutions": 125,
+    "deletions": 13,
+    "insertions": 17,
+    "errors": 155,
+    "wer_cer": 0.16648764769065522,
+    "audio_seconds": 308.68,
+    "wall_seconds": 53.85900000000001,
+    "rtf": 0.1744816638590126,
+    "backend_seconds": 51.828,
+    "backend_rtf": 0.1679020344693534,
+    "median_latency": 1.743,
+    "p95_latency": 2.1426,
+    "failures": 0,
+    "empty_outputs": 0,
+    "raw_cer": 0.16756176154672395
+  },
+  "all": {
+    "samples": 30,
+    "ref_units": 931,
+    "substitutions": 125,
+    "deletions": 13,
+    "insertions": 17,
+    "errors": 155,
+    "wer_cer": 0.16648764769065522,
+    "audio_seconds": 308.68,
+    "wall_seconds": 53.85900000000001,
+    "rtf": 0.1744816638590126,
+    "backend_seconds": 51.828,
+    "backend_rtf": 0.1679020344693534,
+    "median_latency": 1.743,
+    "p95_latency": 2.1426,
+    "failures": 0,
+    "empty_outputs": 0,
+    "raw_cer": 0.16756176154672395
+  },
+  "cold": {
+    "samples": 1,
+    "ref_units": 20,
+    "substitutions": 5,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": 5,
+    "wer_cer": 0.25,
+    "audio_seconds": 7.14,
+    "wall_seconds": 1.7405,
+    "rtf": 0.24376750700280111,
+    "backend_seconds": 1.666,
+    "backend_rtf": 0.23333333333333334,
+    "median_latency": 1.7405,
+    "p95_latency": 1.7405,
+    "failures": 0,
+    "empty_outputs": 0,
+    "raw_cer": 0.25
+  },
+  "warm": {
+    "samples": 29,
+    "ref_units": 911,
+    "substitutions": 120,
+    "deletions": 13,
+    "insertions": 17,
+    "errors": 150,
+    "wer_cer": 0.16465422612513722,
+    "audio_seconds": 301.54,
+    "wall_seconds": 52.118500000000004,
+    "rtf": 0.17284108244345692,
+    "backend_seconds": 50.162000000000006,
+    "backend_rtf": 0.16635272269019036,
+    "median_latency": 1.743,
+    "p95_latency": 2.1426,
+    "failures": 0,
+    "empty_outputs": 0,
+    "raw_cer": 0.16575192096597147
+  },
+  "srt_checks": {
+    "checked": 3,
+    "mismatches": 0,
+    "by_language": {
+      "zh": 3
+    }
+  },
+  "config": {
+    "name": "B_zhprompt",
+    "threads": null,
+    "beam": null,
+    "best": null,
+    "no_fallback": false,
+    "zh_prompt": "请用简体中文转写以下普通话录音。",
+    "health_decode": {
+      "threads": 8,
+      "beamSize": 5,
+      "bestOf": 5,
+      "noFallback": false,
+      "source": "default"
+    },
+    "manifest_sha256": "9fcc4974ca8bae78dc2abb39364328c5719b40815d5c21976eafcbb571373c41"
+  }
+}

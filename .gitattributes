@@ -1,3 +1,6 @@
-* text=auto
-*.sh text eol=lf
-*.ps1 text eol=crlf
+# The frozen benchmark manifest is verified by SHA-256 at run time; force LF so
+# the hash is identical on Windows, WSL and CI checkouts.
+benchmark/manifest.json text eol=lf
+benchmark/manifest.sha256 text eol=lf
+scripts/benchmark/*.py text eol=lf
+scripts/benchmark/*.sh text eol=lf
