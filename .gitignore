@@ -7,3 +7,10 @@ public/whisper/bin/whisper-cli
 public/whisper/bin/ffmpeg
 public/whisper/models/*.bin
 public/whisper/models/*.part
+
+# Public benchmark raw corpora and per-sample raw outputs stay local
+benchmark/cache/
+benchmark/results/raw/
+
+# Python bytecode from benchmark scripts
+__pycache__/

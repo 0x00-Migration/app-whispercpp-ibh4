@@ -95,6 +95,26 @@ export interface EngineInfo {
   ffmpeg: boolean
   model: boolean
   modelBytes: number
+  decode: DecodeSettings
+}
+
+export interface DecodeSettings {
+  threads: number
+  beamSize: number
+  bestOf: number
+  noFallback: boolean
+}
+
+interface DecodeSettingsInternal extends DecodeSettings {
+  source: 'env' | 'default'
+}
+
+function envInt(name: string, fallback: number, min: number, max: number): number {
+  const raw = process.env[name]
+  if (raw === undefined || raw === '') return fallback
+  const value = Number(raw)
+  if (!Number.isFinite(value)) return fallback
+  return Math.min(max, Math.max(min, Math.round(value)))
 }
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024
@@ -209,6 +229,23 @@ export class JobManager {
     this.toolsReady = true
   }
 
+  private decodeSettings(): DecodeSettingsInternal {
+    const defaultThreads = Math.max(2, Math.min(8, cpus().length))
+    const hasEnv = Boolean(
+      process.env.WHISPER_THREADS ||
+        process.env.WHISPER_BEAM_SIZE ||
+        process.env.WHISPER_BEST_OF ||
+        process.env.WHISPER_NO_FALLBACK,
+    )
+    return {
+      threads: envInt('WHISPER_THREADS', defaultThreads, 1, 64),
+      beamSize: envInt('WHISPER_BEAM_SIZE', 5, 1, 16),
+      bestOf: envInt('WHISPER_BEST_OF', 5, 1, 16),
+      noFallback: process.env.WHISPER_NO_FALLBACK === '1',
+      source: hasEnv ? 'env' : 'default',
+    }
+  }
+
   engineInfo(): EngineInfo {
     const modelPath = this.engine.model
     const modelBytes = existsSync(modelPath) ? statSync(modelPath).size : 0
@@ -217,6 +254,7 @@ export class JobManager {
       ffmpeg: existsSync(this.engine.ffmpeg),
       model: modelBytes > 0,
       modelBytes,
+      decode: this.decodeSettings(),
     }
   }
 
@@ -694,7 +732,7 @@ export class JobManager {
   }
 
   private transcribe(job: Job): Promise<void> {
-    const threads = Math.max(2, Math.min(8, cpus().length))
+    const decode = this.decodeSettings()
     const args = [
       '-m',
       this.engine.model,
@@ -703,12 +741,17 @@ export class JobManager {
       '-l',
       job.language,
       '-t',
-      String(threads),
+      String(decode.threads),
+      '-bs',
+      String(decode.beamSize),
+      '-bo',
+      String(decode.bestOf),
       '-oj',
       '-of',
       job.jsonBase,
       '--print-progress',
     ]
+    if (decode.noFallback) args.push('-nf')
     if (job.language === 'zh') args.push('--prompt', '以下是普通话的句子。')
     return this.spawnStep(job, this.tool('whisper-cli'), args, '识别失败，请重试或换一段音频。', (line) => {
       const match = /progress\s*=\s*(\d+)%/.exec(line)
@@ -819,7 +862,7 @@ export class JobManager {
       if (retask.canceled) return
 
       retask.inputDurationMs = (await wavDurationMs(retask.wavPath)) || retask.inputEndMs - retask.inputStartMs
-      const threads = Math.max(2, Math.min(8, cpus().length))
+      const decode = this.decodeSettings()
       const whisperArgs = [
         '-m',
         this.engine.model,
@@ -828,11 +871,16 @@ export class JobManager {
         '-l',
         job.language,
         '-t',
-        String(threads),
+        String(decode.threads),
+        '-bs',
+        String(decode.beamSize),
+        '-bo',
+        String(decode.bestOf),
         '-oj',
         '-of',
         retask.jsonBase,
       ]
+      if (decode.noFallback) whisperArgs.push('-nf')
       if (job.language === 'zh') whisperArgs.push('--prompt', '以下是普通话的句子。')
       await this.spawnRetask(job, retask, this.tool('whisper-cli'), whisperArgs, '单句重新识别失败。')
       if (retask.canceled) return
