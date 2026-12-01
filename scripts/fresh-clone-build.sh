@@ -14,7 +14,7 @@ bash scripts/fetch-assets.sh 2>&1 | tail -12
 echo "=== frozen install ==="
 bun install --frozen-lockfile 2>&1 | tail -5
 echo "=== unit tests ==="
-bun test server 2>&1 | tail -6
+bun test 2>&1 | tail -6
 echo "=== check ==="
 acdev check --platform linux 2>&1
 echo "=== build ==="
