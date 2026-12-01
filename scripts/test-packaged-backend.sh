@@ -64,7 +64,12 @@ verify_srt() {
   echo "== SRT $label =="
   head -8 "$file"
   file "$file"
-  ffmpeg -v error -i "$file" -f null - 2>&1 && echo "ffmpeg parsed the SRT" || echo "ffmpeg could not parse the SRT"
+  if ffprobe -v error -show_entries stream=codec_name -of csv=p=0 "$file" 2>/dev/null | grep -q subrip; then
+    echo "ffprobe recognized the SRT as a subrip subtitle stream"
+  else
+    echo "ffprobe did not recognize the SRT" >&2
+    exit 1
+  fi
   python3 - "$file" <<'PY'
 import re, sys
 text = open(sys.argv[1], encoding='utf-8').read()
