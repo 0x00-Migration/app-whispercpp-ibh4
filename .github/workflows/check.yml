@@ -28,10 +28,6 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - name: Install native build tools
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq cmake g++ make ffmpeg xz-utils
       - name: Install acdev
         run: |
           curl -fsSL https://pkgs.dopame.ai/acdev/install.sh | sh -s -- --version "$ACDEV_VERSION" --no-modify-path
