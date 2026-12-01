@@ -1,2 +1,9 @@
 node_modules/
 .acde/
+.DS_Store
+
+# Runtime assets prepared by scripts/fetch-assets.sh (too large for git)
+public/whisper/bin/whisper-cli
+public/whisper/bin/ffmpeg
+public/whisper/models/*.bin
+public/whisper/models/*.part
