@@ -1,0 +1,958 @@
+{
+  "baseline_file": "benchmark/results/A_dev.csv",
+  "candidate_file": "benchmark/results/C_greedy_dev.csv",
+  "baseline": {
+    "en": {
+      "samples": 30,
+      "ref_units": 599,
+      "errors": 36,
+      "wer_cer": 0.06010016694490818,
+      "rtf": 0.22022501534195507,
+      "median_latency": 1.5327,
+      "p95_latency": 2.1365,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 219.985,
+      "wall_seconds": 48.44619999999999,
+      "raw_cer": null
+    },
+    "zh": {
+      "samples": 30,
+      "ref_units": 931,
+      "errors": 162,
+      "wer_cer": 0.17400644468313642,
+      "rtf": 0.17181352857327975,
+      "median_latency": 1.7377,
+      "p95_latency": 2.0423,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 308.68,
+      "wall_seconds": 53.035399999999996,
+      "raw_cer": 0.17722878625134264
+    },
+    "all": {
+      "samples": 60,
+      "ref_units": 1530,
+      "errors": 198,
+      "wer_cer": 0.12941176470588237,
+      "rtf": 0.19195823442066345,
+      "median_latency": 1.7315,
+      "p95_latency": 2.0423,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 528.6649999999998,
+      "wall_seconds": 101.48160000000001,
+      "raw_cer": 0.17722878625134264
+    }
+  },
+  "candidate": {
+    "en": {
+      "samples": 30,
+      "ref_units": 599,
+      "errors": 37,
+      "wer_cer": 0.06176961602671119,
+      "rtf": 0.20285792213105436,
+      "median_latency": 1.5286,
+      "p95_latency": 1.7353,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 219.985,
+      "wall_seconds": 44.625699999999995,
+      "raw_cer": null
+    },
+    "zh": {
+      "samples": 30,
+      "ref_units": 931,
+      "errors": 154,
+      "wer_cer": 0.16541353383458646,
+      "rtf": 0.15584164830892835,
+      "median_latency": 1.6372,
+      "p95_latency": 1.8502,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 308.68,
+      "wall_seconds": 48.1052,
+      "raw_cer": 0.17078410311493017
+    },
+    "all": {
+      "samples": 60,
+      "ref_units": 1530,
+      "errors": 191,
+      "wer_cer": 0.12483660130718954,
+      "rtf": 0.17540578627297063,
+      "median_latency": 1.5325,
+      "p95_latency": 1.7965,
+      "failures": 0,
+      "empty_outputs": 0,
+      "audio_seconds": 528.6649999999998,
+      "wall_seconds": 92.73089999999999,
+      "raw_cer": 0.17078410311493017
+    }
+  },
+  "paired": {
+    "en": {
+      "paired_samples": 30,
+      "improved": 2,
+      "worse": 3,
+      "same": 25,
+      "details": [
+        {
+          "id": "LS-1272-135031-0001",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-1272-141231-0016",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-1272-141231-0020",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-174-168635-0013",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-174-168635-0022",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-1993-147964-0001",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-2412-153948-0005",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-2412-153948-0006",
+          "language": "en",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "LS-251-118436-0014",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-251-136532-0021",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-3000-15664-0009",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-3000-15664-0017",
+          "language": "en",
+          "errors_before": 8,
+          "errors_after": 6,
+          "delta": -2
+        },
+        {
+          "id": "LS-3000-15664-0032",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-3576-138058-0001",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-5338-24640-0002",
+          "language": "en",
+          "errors_before": 2,
+          "errors_after": 4,
+          "delta": 2
+        },
+        {
+          "id": "LS-5338-24640-0008",
+          "language": "en",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "LS-5338-284437-0005",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-5895-34615-0003",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-5895-34629-0009",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 1,
+          "delta": 1
+        },
+        {
+          "id": "LS-6295-244435-0013",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-6295-244435-0017",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0000",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0033",
+          "language": "en",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0046",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0063",
+          "language": "en",
+          "errors_before": 7,
+          "errors_after": 6,
+          "delta": -1
+        },
+        {
+          "id": "LS-777-126732-0069",
+          "language": "en",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0070",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-7976-110523-0019",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-84-121550-0012",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 1,
+          "delta": 1
+        },
+        {
+          "id": "LS-84-121550-0014",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        }
+      ]
+    },
+    "zh": {
+      "paired_samples": 30,
+      "improved": 7,
+      "worse": 4,
+      "same": 19,
+      "details": [
+        {
+          "id": "FLEURS-1513",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1521",
+          "language": "zh",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1526",
+          "language": "zh",
+          "errors_before": 5,
+          "errors_after": 3,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1531",
+          "language": "zh",
+          "errors_before": 18,
+          "errors_after": 18,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1533",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 1,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1539",
+          "language": "zh",
+          "errors_before": 9,
+          "errors_after": 8,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1540",
+          "language": "zh",
+          "errors_before": 8,
+          "errors_after": 8,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1551",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1552",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 2,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1554",
+          "language": "zh",
+          "errors_before": 8,
+          "errors_after": 6,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1558",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1561",
+          "language": "zh",
+          "errors_before": 12,
+          "errors_after": 12,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1565",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 0,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1566",
+          "language": "zh",
+          "errors_before": 10,
+          "errors_after": 5,
+          "delta": -5
+        },
+        {
+          "id": "FLEURS-1575",
+          "language": "zh",
+          "errors_before": 6,
+          "errors_after": 6,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1587",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1592",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1597",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 2,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1605",
+          "language": "zh",
+          "errors_before": 10,
+          "errors_after": 10,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1610",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1611",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1612",
+          "language": "zh",
+          "errors_before": 12,
+          "errors_after": 10,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1629",
+          "language": "zh",
+          "errors_before": 6,
+          "errors_after": 8,
+          "delta": 2
+        },
+        {
+          "id": "FLEURS-1630",
+          "language": "zh",
+          "errors_before": 15,
+          "errors_after": 15,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1633",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1639",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1640",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1647",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1648",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1657",
+          "language": "zh",
+          "errors_before": 0,
+          "errors_after": 2,
+          "delta": 2
+        }
+      ]
+    },
+    "all": {
+      "paired_samples": 60,
+      "improved": 9,
+      "worse": 7,
+      "same": 44,
+      "details": [
+        {
+          "id": "FLEURS-1513",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1521",
+          "language": "zh",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1526",
+          "language": "zh",
+          "errors_before": 5,
+          "errors_after": 3,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1531",
+          "language": "zh",
+          "errors_before": 18,
+          "errors_after": 18,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1533",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 1,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1539",
+          "language": "zh",
+          "errors_before": 9,
+          "errors_after": 8,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1540",
+          "language": "zh",
+          "errors_before": 8,
+          "errors_after": 8,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1551",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1552",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 2,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1554",
+          "language": "zh",
+          "errors_before": 8,
+          "errors_after": 6,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1558",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1561",
+          "language": "zh",
+          "errors_before": 12,
+          "errors_after": 12,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1565",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 0,
+          "delta": -1
+        },
+        {
+          "id": "FLEURS-1566",
+          "language": "zh",
+          "errors_before": 10,
+          "errors_after": 5,
+          "delta": -5
+        },
+        {
+          "id": "FLEURS-1575",
+          "language": "zh",
+          "errors_before": 6,
+          "errors_after": 6,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1587",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1592",
+          "language": "zh",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1597",
+          "language": "zh",
+          "errors_before": 1,
+          "errors_after": 2,
+          "delta": 1
+        },
+        {
+          "id": "FLEURS-1605",
+          "language": "zh",
+          "errors_before": 10,
+          "errors_after": 10,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1610",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1611",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1612",
+          "language": "zh",
+          "errors_before": 12,
+          "errors_after": 10,
+          "delta": -2
+        },
+        {
+          "id": "FLEURS-1629",
+          "language": "zh",
+          "errors_before": 6,
+          "errors_after": 8,
+          "delta": 2
+        },
+        {
+          "id": "FLEURS-1630",
+          "language": "zh",
+          "errors_before": 15,
+          "errors_after": 15,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1633",
+          "language": "zh",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1639",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1640",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1647",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1648",
+          "language": "zh",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "FLEURS-1657",
+          "language": "zh",
+          "errors_before": 0,
+          "errors_after": 2,
+          "delta": 2
+        },
+        {
+          "id": "LS-1272-135031-0001",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-1272-141231-0016",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-1272-141231-0020",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-174-168635-0013",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-174-168635-0022",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-1993-147964-0001",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-2412-153948-0005",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-2412-153948-0006",
+          "language": "en",
+          "errors_before": 4,
+          "errors_after": 4,
+          "delta": 0
+        },
+        {
+          "id": "LS-251-118436-0014",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-251-136532-0021",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-3000-15664-0009",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-3000-15664-0017",
+          "language": "en",
+          "errors_before": 8,
+          "errors_after": 6,
+          "delta": -2
+        },
+        {
+          "id": "LS-3000-15664-0032",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-3576-138058-0001",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-5338-24640-0002",
+          "language": "en",
+          "errors_before": 2,
+          "errors_after": 4,
+          "delta": 2
+        },
+        {
+          "id": "LS-5338-24640-0008",
+          "language": "en",
+          "errors_before": 3,
+          "errors_after": 3,
+          "delta": 0
+        },
+        {
+          "id": "LS-5338-284437-0005",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-5895-34615-0003",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-5895-34629-0009",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 1,
+          "delta": 1
+        },
+        {
+          "id": "LS-6295-244435-0013",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-6295-244435-0017",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0000",
+          "language": "en",
+          "errors_before": 1,
+          "errors_after": 1,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0033",
+          "language": "en",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0046",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0063",
+          "language": "en",
+          "errors_before": 7,
+          "errors_after": 6,
+          "delta": -1
+        },
+        {
+          "id": "LS-777-126732-0069",
+          "language": "en",
+          "errors_before": 2,
+          "errors_after": 2,
+          "delta": 0
+        },
+        {
+          "id": "LS-777-126732-0070",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-7976-110523-0019",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        },
+        {
+          "id": "LS-84-121550-0012",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 1,
+          "delta": 1
+        },
+        {
+          "id": "LS-84-121550-0014",
+          "language": "en",
+          "errors_before": 0,
+          "errors_after": 0,
+          "delta": 0
+        }
+      ]
+    }
+  }
+}

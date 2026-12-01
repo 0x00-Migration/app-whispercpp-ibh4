@@ -1,0 +1,467 @@
+{
+  "audio": {
+    "audio_path": "benchmark/cache/stress/long_en.wav",
+    "duration_sec": 201.52,
+    "sources": [
+      {
+        "id": "LS-1272-135031-0001",
+        "ref": "HE HAS GONE AND GONE FOR GOOD ANSWERED POLYCHROME WHO HAD MANAGED TO SQUEEZE INTO THE ROOM BESIDE THE DRAGON AND HAD WITNESSED THE OCCURRENCES WITH MUCH INTEREST",
+        "start": 0.0,
+        "end": 11.13
+      },
+      {
+        "id": "LS-1272-141231-0016",
+        "ref": "TEN SECONDS",
+        "start": 11.48,
+        "end": 13.33
+      },
+      {
+        "id": "LS-1272-141231-0020",
+        "ref": "JUST THRUST AND PARRY AND VICTORY TO THE STRONGER",
+        "start": 13.68,
+        "end": 18.0
+      },
+      {
+        "id": "LS-174-168635-0013",
+        "ref": "WEEK FOLLOWED WEEK THESE TWO BEINGS LED A HAPPY LIFE IN THAT HOVEL",
+        "start": 18.35,
+        "end": 24.22
+      },
+      {
+        "id": "LS-174-168635-0022",
+        "ref": "HE WAS THAT CHILD'S STAY AND SHE WAS HIS PROP",
+        "start": 24.57,
+        "end": 28.905
+      },
+      {
+        "id": "LS-1993-147964-0001",
+        "ref": "ANYWAY HE WOULD NEVER ALLOW ONE OF HIS HORSES TO BE PUT TO SUCH A STRAIN",
+        "start": 29.255,
+        "end": 34.005
+      },
+      {
+        "id": "LS-2412-153948-0005",
+        "ref": "I WAS DELIGHTED WITH THE COUNTRY AND THE MANNER OF LIFE",
+        "start": 34.355,
+        "end": 37.495
+      },
+      {
+        "id": "LS-2412-153948-0006",
+        "ref": "I WAS TO SEE THE SHEEP NOT NECESSARILY CLOSE AT HAND NOR TO GET THEM IN A SINGLE MOB BUT TO SEE ENOUGH OF THEM HERE AND THERE TO FEEL EASY THAT NOTHING HAD GONE WRONG THIS WAS NO DIFFICULT MATTER FOR THERE WERE NOT ABOVE EIGHT HUNDRED OF THEM AND BEING ALL BREEDING EWES THEY WERE PRETTY QUIET",
+        "start": 37.845,
+        "end": 54.46
+      },
+      {
+        "id": "LS-251-118436-0014",
+        "ref": "ON THE DAIS UNDER THE GOLDEN DOME THE KING CRIED OUT AGAIN RACKED BY AWFUL PAROXYSMS",
+        "start": 54.81,
+        "end": 61.495
+      },
+      {
+        "id": "LS-251-136532-0021",
+        "ref": "SO I BELIEVE I SHALL GO BACK AT LEAST FOR A WHILE AND SEE WHAT I CAN DO",
+        "start": 61.845,
+        "end": 68.395
+      },
+      {
+        "id": "LS-3000-15664-0009",
+        "ref": "AT SUCH TIME ITS HEIGHT SEEMS MUCH LESS AS IF CROUCHING AND WEARY IT WERE TAKING REST",
+        "start": 68.745,
+        "end": 76.72
+      },
+      {
+        "id": "LS-3000-15664-0017",
+        "ref": "IT IS THREE OR FOUR MILES LONG AND TERMINATES AT AN ELEVATION OF ABOUT NINE THOUSAND FIVE HUNDRED FEET ABOVE SEA LEVEL IN MORAINE SPRINKLED ICE CLIFFS SIXTY FEET HIGH",
+        "start": 77.07,
+        "end": 91.155
+      },
+      {
+        "id": "LS-3000-15664-0032",
+        "ref": "THE DUCKS LESS WARY KEPT THEIR PLACES MERELY SWIMMING IN AND OUT THROUGH OPENINGS IN THE RUSHES RIPPLING THE GLASSY WATER AND RAISING SPANGLES IN THEIR WAKE",
+        "start": 91.505,
+        "end": 102.405
+      },
+      {
+        "id": "LS-3576-138058-0001",
+        "ref": "BUT DON QUIXOTE WHOM HIS THOUGHTS FAR MORE THAN HUNGER KEPT AWAKE COULD NOT CLOSE AN EYE AND ROAMED IN FANCY TO AND FRO THROUGH ALL SORTS OF PLACES",
+        "start": 102.755,
+        "end": 113.535
+      },
+      {
+        "id": "LS-5338-24640-0002",
+        "ref": "EVIL TO HIM THAT THINKS OTHERWISE SAID MISTER MORTON OR WHO HOLDS CHURCH GOVERNMENT AND CEREMONIES AS THE EXCLUSIVE GAGE OF CHRISTIAN FAITH OR MORAL VIRTUE",
+        "start": 113.885,
+        "end": 123.715
+      },
+      {
+        "id": "LS-5338-24640-0008",
+        "ref": "THEY HELD CONVENTICLES IN THE OPEN FIELDS AND BEING TREATED WITH GREAT VIOLENCE AND CRUELTY BY THE SCOTTISH GOVERNMENT MORE THAN ONCE TOOK ARMS DURING THOSE REIGNS",
+        "start": 124.065,
+        "end": 134.145
+      },
+      {
+        "id": "LS-5338-284437-0005",
+        "ref": "THESE INTRUDERS ARE VERY PECULIAR PEOPLE REMARKED A MAN IN THE CROWD",
+        "start": 134.495,
+        "end": 139.705
+      },
+      {
+        "id": "LS-5895-34615-0003",
+        "ref": "ACCORDING TO ALL APPEARANCE INDUSTRIOUS MANIPULATORS OF CHILDREN HAD WORKED UPON HIS FACE",
+        "start": 140.055,
+        "end": 146.66
+      },
+      {
+        "id": "LS-5895-34629-0009",
+        "ref": "WE ARE IN LONDON SAID URSUS WE MUST BE PREPARED FOR THE GENTRY",
+        "start": 147.01,
+        "end": 151.705
+      },
+      {
+        "id": "LS-6295-244435-0013",
+        "ref": "AN EXTRAORDINARY WAVE OF EMOTION SWEPT OVER THE SOUTH CARRYING EVERYBODY WITH IT",
+        "start": 152.055,
+        "end": 158.765
+      },
+      {
+        "id": "LS-6295-244435-0017",
+        "ref": "HARRY FEELING PRIDE BUT NOT SHOWING IT SALUTED AND LEFT THE ROOM GOING AT ONCE TO MADAME DELAUNAY'S WHERE HE HAD LEFT HIS BAGGAGE",
+        "start": 159.115,
+        "end": 167.665
+      },
+      {
+        "id": "LS-777-126732-0000",
+        "ref": "ALL IDEALISATION MAKES LIFE POORER",
+        "start": 168.015,
+        "end": 170.755
+      },
+      {
+        "id": "LS-777-126732-0033",
+        "ref": "COMRADE OSSIPON'S FACE TWITCHED WITH EXASPERATION",
+        "start": 171.105,
+        "end": 174.76
+      },
+      {
+        "id": "LS-777-126732-0046",
+        "ref": "IN ANY CASE HE HAD NOT THE TIME",
+        "start": 175.11,
+        "end": 177.355
+      },
+      {
+        "id": "LS-777-126732-0063",
+        "ref": "DOWN BELOW IN THE QUIET NARROW STREET MEASURED FOOTSTEPS APPROACHED THE HOUSE THEN DIED AWAY UNHURRIED AND FIRM AS IF THE PASSER BY HAD STARTED TO PACE OUT ALL ETERNITY FROM GAS LAMP TO GAS LAMP IN A NIGHT WITHOUT END AND THE DROWSY TICKING OF THE OLD CLOCK ON THE LANDING BECAME DISTINCTLY AUDIBLE IN THE BEDROOM",
+        "start": 177.705,
+        "end": 195.875
+      },
+      {
+        "id": "LS-777-126732-0069",
+        "ref": "IF I HAD KNOWN THEY WERE COMING TO NIGHT I WOULD HAVE SEEN TO IT THAT HE WENT TO BED AT THE SAME TIME I DID",
+        "start": 196.225,
+        "end": 201.17
+      }
+    ],
+    "ref": "HE HAS GONE AND GONE FOR GOOD ANSWERED POLYCHROME WHO HAD MANAGED TO SQUEEZE INTO THE ROOM BESIDE THE DRAGON AND HAD WITNESSED THE OCCURRENCES WITH MUCH INTEREST TEN SECONDS JUST THRUST AND PARRY AND VICTORY TO THE STRONGER WEEK FOLLOWED WEEK THESE TWO BEINGS LED A HAPPY LIFE IN THAT HOVEL HE WAS THAT CHILD'S STAY AND SHE WAS HIS PROP ANYWAY HE WOULD NEVER ALLOW ONE OF HIS HORSES TO BE PUT TO SUCH A STRAIN I WAS DELIGHTED WITH THE COUNTRY AND THE MANNER OF LIFE I WAS TO SEE THE SHEEP NOT NECESSARILY CLOSE AT HAND NOR TO GET THEM IN A SINGLE MOB BUT TO SEE ENOUGH OF THEM HERE AND THERE TO FEEL EASY THAT NOTHING HAD GONE WRONG THIS WAS NO DIFFICULT MATTER FOR THERE WERE NOT ABOVE EIGHT HUNDRED OF THEM AND BEING ALL BREEDING EWES THEY WERE PRETTY QUIET ON THE DAIS UNDER THE GOLDEN DOME THE KING CRIED OUT AGAIN RACKED BY AWFUL PAROXYSMS SO I BELIEVE I SHALL GO BACK AT LEAST FOR A WHILE AND SEE WHAT I CAN DO AT SUCH TIME ITS HEIGHT SEEMS MUCH LESS AS IF CROUCHING AND WEARY IT WERE TAKING REST IT IS THREE OR FOUR MILES LONG AND TERMINATES AT AN ELEVATION OF ABOUT NINE THOUSAND FIVE HUNDRED FEET ABOVE SEA LEVEL IN MORAINE SPRINKLED ICE CLIFFS SIXTY FEET HIGH THE DUCKS LESS WARY KEPT THEIR PLACES MERELY SWIMMING IN AND OUT THROUGH OPENINGS IN THE RUSHES RIPPLING THE GLASSY WATER AND RAISING SPANGLES IN THEIR WAKE BUT DON QUIXOTE WHOM HIS THOUGHTS FAR MORE THAN HUNGER KEPT AWAKE COULD NOT CLOSE AN EYE AND ROAMED IN FANCY TO AND FRO THROUGH ALL SORTS OF PLACES EVIL TO HIM THAT THINKS OTHERWISE SAID MISTER MORTON OR WHO HOLDS CHURCH GOVERNMENT AND CEREMONIES AS THE EXCLUSIVE GAGE OF CHRISTIAN FAITH OR MORAL VIRTUE THEY HELD CONVENTICLES IN THE OPEN FIELDS AND BEING TREATED WITH GREAT VIOLENCE AND CRUELTY BY THE SCOTTISH GOVERNMENT MORE THAN ONCE TOOK ARMS DURING THOSE REIGNS THESE INTRUDERS ARE VERY PECULIAR PEOPLE REMARKED A MAN IN THE CROWD ACCORDING TO ALL APPEARANCE INDUSTRIOUS MANIPULATORS OF CHILDREN HAD WORKED UPON HIS FACE WE ARE IN LONDON SAID URSUS WE MUST BE PREPARED FOR THE GENTRY AN EXTRAORDINARY WAVE OF EMOTION SWEPT OVER THE SOUTH CARRYING EVERYBODY WITH IT HARRY FEELING PRIDE BUT NOT SHOWING IT SALUTED AND LEFT THE ROOM GOING AT ONCE TO MADAME DELAUNAY'S WHERE HE HAD LEFT HIS BAGGAGE ALL IDEALISATION MAKES LIFE POORER COMRADE OSSIPON'S FACE TWITCHED WITH EXASPERATION IN ANY CASE HE HAD NOT THE TIME DOWN BELOW IN THE QUIET NARROW STREET MEASURED FOOTSTEPS APPROACHED THE HOUSE THEN DIED AWAY UNHURRIED AND FIRM AS IF THE PASSER BY HAD STARTED TO PACE OUT ALL ETERNITY FROM GAS LAMP TO GAS LAMP IN A NIGHT WITHOUT END AND THE DROWSY TICKING OF THE OLD CLOCK ON THE LANDING BECAME DISTINCTLY AUDIBLE IN THE BEDROOM IF I HAD KNOWN THEY WERE COMING TO NIGHT I WOULD HAVE SEEN TO IT THAT HE WENT TO BED AT THE SAME TIME I DID"
+  },
+  "health": {
+    "ok": true,
+    "version": "1.0.0",
+    "engine": {
+      "whisperCli": true,
+      "ffmpeg": true,
+      "model": true,
+      "modelBytes": 147951465,
+      "decode": {
+        "threads": 8,
+        "beamSize": 5,
+        "bestOf": 5,
+        "noFallback": false,
+        "source": "default"
+      }
+    }
+  },
+  "language": "en",
+  "upload_seconds": 0.055,
+  "wall_seconds": 12.863,
+  "status": "completed",
+  "processing_ms": 12661,
+  "rtf": 0.0638,
+  "progress_values": [
+    0,
+    14,
+    25,
+    38,
+    51,
+    64,
+    79,
+    93,
+    100
+  ],
+  "events": [
+    {
+      "at": "2026-12-01T17:28:53.874Z",
+      "type": "process_start",
+      "detail": "ffmpeg pid=54449"
+    },
+    {
+      "at": "2026-12-01T17:28:54.038Z",
+      "type": "process_exit",
+      "detail": "ffmpeg code=0 signal=null"
+    },
+    {
+      "at": "2026-12-01T17:28:54.042Z",
+      "type": "process_start",
+      "detail": "whisper-cli pid=54466"
+    },
+    {
+      "at": "2026-12-01T17:28:56.424Z",
+      "type": "progress",
+      "detail": "14%"
+    },
+    {
+      "at": "2026-12-01T17:28:57.957Z",
+      "type": "progress",
+      "detail": "25%"
+    },
+    {
+      "at": "2026-12-01T17:28:58.846Z",
+      "type": "progress",
+      "detail": "38%"
+    },
+    {
+      "at": "2026-12-01T17:29:00.189Z",
+      "type": "progress",
+      "detail": "51%"
+    },
+    {
+      "at": "2026-12-01T17:29:01.801Z",
+      "type": "progress",
+      "detail": "64%"
+    },
+    {
+      "at": "2026-12-01T17:29:03.339Z",
+      "type": "progress",
+      "detail": "79%"
+    },
+    {
+      "at": "2026-12-01T17:29:05.236Z",
+      "type": "progress",
+      "detail": "93%"
+    },
+    {
+      "at": "2026-12-01T17:29:06.497Z",
+      "type": "progress",
+      "detail": "99%"
+    },
+    {
+      "at": "2026-12-01T17:29:06.524Z",
+      "type": "process_exit",
+      "detail": "whisper-cli code=0 signal=null"
+    },
+    {
+      "at": "2026-12-01T17:29:06.529Z",
+      "type": "completed",
+      "detail": "segments=40 processingMs=12661"
+    }
+  ],
+  "segments": 40,
+  "hyp": "He has gone and gone for good, answered polychrome who had managed to squeeze into the room beside the dragon and had witnessed the occurrences with much interest. Ten seconds, just thrust and perry and victory to the stronger. Week followed week. These two beings led a happy life in that hovel. He was that child's day, and she was his prop. Anyway, he would never allow one of his horses to be put to such a strain. I was delighted with the country and the manner of life. I was to see the sheep not necessarily close at hand, or to get them in a single mob, but to see enough of them here and there to feel easy that nothing had gone wrong. This was no difficult matter, for there were not above 800 of them, and being all breeding used they were pretty quiet. At such time its height seems much less, as if crouching and weary, it were taking rest. It is 3 or 4 miles long and terminates at an elevation of about 9,500 feet above sea level, in moraines sprinkled ice cliffs 60 feet high. The ducks, less weary, kept their places merely swimming in and out through openings in the rushes, rippling the glassy water and raising spangles in their wake. Udon Kiyote, whom his thoughts far more than hunger kept awake, could not close an eye, and roamed in fancy to and fro through all sorts of places. \"Evil to him that thinks otherwise,\" said Mr. Morton, \"for who holds church government and ceremonies as the exclusive gauge of Christian faith are moral for two?\" They held conventables in the open fields, and being treated with great violence in cruelty by the Scottish government, more than once took arms during those rains. These intruders are very peculiar people remarked a man in the crowd. \"According to all appearance, industrious manipulators of children had worked upon his face. \"We are in London,\" said Ursus, \"we must be prepared for the gentry.\" An extraordinary wave of emotions swept over the south, carrying everybody with it. Harry, feeling pride but not showing it, saluted and left the room, going at once to Madame Dulanese, where he had left his baggage. \"All idolization makes life poor.\" Comrade Osipin's face twitched with exasperation. In any case, he had not the time. Down below in the quiet narrow street measured footsteps approach the house, then died away unhurried infirm, as if the passerby had started to pace out all eternity from gas lamp to gas nap in a night without end. And the drowsy ticking of the old clock on the landing, they came distinctly audible in the bedroom. If I had known they were coming tonight, I would have seen to it that he went to bed at the same time I did.",
+  "seam_checks": [
+    {
+      "id": "LS-1272-135031-0001",
+      "occurrences": 1,
+      "seam_start": 0.0,
+      "seam_end": 11.13
+    },
+    {
+      "id": "LS-1272-141231-0016",
+      "occurrences": 1,
+      "seam_start": 11.48,
+      "seam_end": 13.33
+    },
+    {
+      "id": "LS-1272-141231-0020",
+      "occurrences": 0,
+      "seam_start": 13.68,
+      "seam_end": 18.0
+    },
+    {
+      "id": "LS-174-168635-0013",
+      "occurrences": 1,
+      "seam_start": 18.35,
+      "seam_end": 24.22
+    },
+    {
+      "id": "LS-174-168635-0022",
+      "occurrences": 0,
+      "seam_start": 24.57,
+      "seam_end": 28.905
+    },
+    {
+      "id": "LS-1993-147964-0001",
+      "occurrences": 1,
+      "seam_start": 29.255,
+      "seam_end": 34.005
+    },
+    {
+      "id": "LS-2412-153948-0005",
+      "occurrences": 1,
+      "seam_start": 34.355,
+      "seam_end": 37.495
+    },
+    {
+      "id": "LS-2412-153948-0006",
+      "occurrences": 0,
+      "seam_start": 37.845,
+      "seam_end": 54.46
+    },
+    {
+      "id": "LS-251-118436-0014",
+      "occurrences": 0,
+      "seam_start": 54.81,
+      "seam_end": 61.495
+    },
+    {
+      "id": "LS-251-136532-0021",
+      "occurrences": 0,
+      "seam_start": 61.845,
+      "seam_end": 68.395
+    },
+    {
+      "id": "LS-3000-15664-0009",
+      "occurrences": 1,
+      "seam_start": 68.745,
+      "seam_end": 76.72
+    },
+    {
+      "id": "LS-3000-15664-0017",
+      "occurrences": 0,
+      "seam_start": 77.07,
+      "seam_end": 91.155
+    },
+    {
+      "id": "LS-3000-15664-0032",
+      "occurrences": 0,
+      "seam_start": 91.505,
+      "seam_end": 102.405
+    },
+    {
+      "id": "LS-3576-138058-0001",
+      "occurrences": 0,
+      "seam_start": 102.755,
+      "seam_end": 113.535
+    },
+    {
+      "id": "LS-5338-24640-0002",
+      "occurrences": 0,
+      "seam_start": 113.885,
+      "seam_end": 123.715
+    },
+    {
+      "id": "LS-5338-24640-0008",
+      "occurrences": 0,
+      "seam_start": 124.065,
+      "seam_end": 134.145
+    },
+    {
+      "id": "LS-5338-284437-0005",
+      "occurrences": 1,
+      "seam_start": 134.495,
+      "seam_end": 139.705
+    },
+    {
+      "id": "LS-5895-34615-0003",
+      "occurrences": 1,
+      "seam_start": 140.055,
+      "seam_end": 146.66
+    },
+    {
+      "id": "LS-5895-34629-0009",
+      "occurrences": 1,
+      "seam_start": 147.01,
+      "seam_end": 151.705
+    },
+    {
+      "id": "LS-6295-244435-0013",
+      "occurrences": 0,
+      "seam_start": 152.055,
+      "seam_end": 158.765
+    },
+    {
+      "id": "LS-6295-244435-0017",
+      "occurrences": 0,
+      "seam_start": 159.115,
+      "seam_end": 167.665
+    },
+    {
+      "id": "LS-777-126732-0000",
+      "occurrences": 0,
+      "seam_start": 168.015,
+      "seam_end": 170.755
+    },
+    {
+      "id": "LS-777-126732-0033",
+      "occurrences": 0,
+      "seam_start": 171.105,
+      "seam_end": 174.76
+    },
+    {
+      "id": "LS-777-126732-0046",
+      "occurrences": 1,
+      "seam_start": 175.11,
+      "seam_end": 177.355
+    },
+    {
+      "id": "LS-777-126732-0063",
+      "occurrences": 0,
+      "seam_start": 177.705,
+      "seam_end": 195.875
+    },
+    {
+      "id": "LS-777-126732-0069",
+      "occurrences": 0,
+      "seam_start": 196.225,
+      "seam_end": 201.17
+    }
+  ],
+  "missing_utterances": [
+    "LS-1272-141231-0020",
+    "LS-174-168635-0022",
+    "LS-2412-153948-0006",
+    "LS-251-118436-0014",
+    "LS-251-136532-0021",
+    "LS-3000-15664-0017",
+    "LS-3000-15664-0032",
+    "LS-3576-138058-0001",
+    "LS-5338-24640-0002",
+    "LS-5338-24640-0008",
+    "LS-6295-244435-0013",
+    "LS-6295-244435-0017",
+    "LS-777-126732-0000",
+    "LS-777-126732-0033",
+    "LS-777-126732-0063",
+    "LS-777-126732-0069"
+  ],
+  "duplicated_utterances": [],
+  "srt": {
+    "blocks": 40,
+    "text_matches_segments": true,
+    "monotonic_starts": true,
+    "overlaps": 0,
+    "within_duration": true,
+    "first_start": 0.0,
+    "last_end": 200.96
+  },
+  "cancel": {
+    "requested": true,
+    "final_status": "canceled",
+    "progress": null,
+    "temp_files_after": [
+      "job.json"
+    ]
+  },
+  "recovery": {
+    "status": "completed",
+    "wall_seconds": 1.76,
+    "segments": 2
+  }
+}

@@ -124,6 +124,11 @@ const JOB_TIMEOUT_MS = 10 * 60 * 1000
 const RETASK_TIMEOUT_MS = 2 * 60 * 1000
 const MIN_RETASK_MS = 400
 const MAX_RETASK_MS = 120_000
+const DEFAULT_ZH_PROMPT = '以下是普通话的句子。'
+
+function zhPrompt(): string {
+  return process.env.WHISPER_ZH_PROMPT ?? DEFAULT_ZH_PROMPT
+}
 
 function sanitizeFileName(name: string): string {
   const base = basename(name).replace(/[\u0000-\u001f\u007f]/g, '').replace(/[\\/:*?"<>|]/g, '_').trim()
@@ -752,7 +757,7 @@ export class JobManager {
       '--print-progress',
     ]
     if (decode.noFallback) args.push('-nf')
-    if (job.language === 'zh') args.push('--prompt', '以下是普通话的句子。')
+    if (job.language === 'zh' && zhPrompt()) args.push('--prompt', zhPrompt())
     return this.spawnStep(job, this.tool('whisper-cli'), args, '识别失败，请重试或换一段音频。', (line) => {
       const match = /progress\s*=\s*(\d+)%/.exec(line)
       if (!match) return
@@ -881,7 +886,7 @@ export class JobManager {
         retask.jsonBase,
       ]
       if (decode.noFallback) whisperArgs.push('-nf')
-      if (job.language === 'zh') whisperArgs.push('--prompt', '以下是普通话的句子。')
+      if (job.language === 'zh' && zhPrompt()) whisperArgs.push('--prompt', zhPrompt())
       await this.spawnRetask(job, retask, this.tool('whisper-cli'), whisperArgs, '单句重新识别失败。')
       if (retask.canceled) return
 

@@ -124,9 +124,10 @@ def run(args) -> Path:
         raise SystemExit("no samples selected")
 
     RESULTS.mkdir(parents=True, exist_ok=True)
-    out = Path(args.out) if args.out else RESULTS / f"{args.config}_{args.split}.csv"
+    stem = args.config if args.config.endswith(f"_{args.split}") else f"{args.config}_{args.split}"
+    out = Path(args.out) if args.out else RESULTS / f"{stem}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
-    raw_dir = CACHE / "raw" / f"{args.config}_{args.split}"
+    raw_dir = CACHE / "raw" / stem
     raw_dir.mkdir(parents=True, exist_ok=True)
     run_dir = CACHE / "runs" / f"{args.config}_{args.split}"
     if run_dir.exists():
@@ -141,6 +142,7 @@ def run(args) -> Path:
             "WHISPER_BEAM_SIZE": args.beam,
             "WHISPER_BEST_OF": args.best,
             "WHISPER_NO_FALLBACK": "1" if args.no_fallback else None,
+            "WHISPER_ZH_PROMPT": args.zh_prompt,
         },
     )
     print("health:", json.dumps(health, ensure_ascii=False))
@@ -290,7 +292,8 @@ def run(args) -> Path:
         "beam": args.beam,
         "best": args.best,
         "no_fallback": args.no_fallback,
-        "health_decode": health.get("decode"),
+        "zh_prompt": args.zh_prompt,
+        "health_decode": (health.get("engine") or {}).get("decode"),
         "manifest_sha256": expected_hash,
     }
     summary_path = out.with_suffix(".summary.json")
@@ -309,6 +312,7 @@ def main() -> None:
     parser.add_argument("--beam", type=int, default=None)
     parser.add_argument("--best", type=int, default=None)
     parser.add_argument("--no-fallback", action="store_true")
+    parser.add_argument("--zh-prompt", default=None)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument("--out", default=None)
