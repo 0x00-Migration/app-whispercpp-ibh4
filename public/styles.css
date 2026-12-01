@@ -768,6 +768,8 @@ button.panel-row:hover {
 
 .segment-tools {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 2px;
   opacity: 0.9;
 }
@@ -786,13 +788,108 @@ button.panel-row:hover {
   resize: vertical;
 }
 
-.segment.editing {
-  grid-template-columns: 74px minmax(0, 1fr);
+.segment-editor {
+  grid-column: 2 / -1;
 }
 
-.segment.editing .segment-tools {
-  grid-column: 2;
+.segment-editor-actions {
+  grid-column: 2 / -1;
+  display: flex;
   justify-content: flex-end;
+  gap: 6px;
+}
+
+.retask-panel {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.retask-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.retask-range label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.retask-range input {
+  width: 92px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 5px 7px;
+}
+
+.retask-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.retask-status.error {
+  color: var(--danger);
+}
+
+.retask-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.retask-compare > div {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.retask-compare h4 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.retask-compare p {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.retask-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.qc-srt {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.qc-srt h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.panel-row.overlap {
+  border-color: rgba(196, 55, 55, 0.5);
+  background: rgba(196, 55, 55, 0.06);
 }
 
 .revisions {

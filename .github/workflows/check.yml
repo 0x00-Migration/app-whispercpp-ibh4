@@ -37,7 +37,7 @@ jobs:
       - name: Build and verify bundled engine assets
         run: bash scripts/fetch-assets.sh
       - name: Unit tests
-        run: bun test server
+        run: bun test
       - run: acdev check --platform linux
       - run: acdev build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

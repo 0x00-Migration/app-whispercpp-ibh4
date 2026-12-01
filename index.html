@@ -97,7 +97,7 @@
               <h2 id="progress-title">转写进度</h2>
               <p id="job-ids" class="mono-note"></p>
             </div>
-            <span class="status-pill" id="status-pill">排队中</span>
+            <span class="status-pill" id="status-pill" role="status" aria-live="polite">排队中</span>
           </div>
 
           <ol class="steps" id="steps" aria-label="处理阶段">
@@ -113,7 +113,7 @@
             </div>
             <span class="progress-value" id="progress-value">等待中</span>
           </div>
-          <p class="progress-detail" id="progress-detail"></p>
+          <p class="progress-detail" id="progress-detail" aria-live="polite"></p>
           <div class="progress-actions">
             <button type="button" class="btn btn-danger-ghost" id="cancel-button">取消转写</button>
           </div>
@@ -145,7 +145,7 @@
           <div class="panel" id="glossary-panel" hidden>
             <h3>术语表批量纠正</h3>
             <p class="panel-hint">每行一条，写成「原词=替换词」。先预览，再应用到全部字幕。</p>
-            <textarea id="glossary-input" rows="4" spellcheck="false" placeholder="示例：&#10;Open AI=OpenAI&#10;微斯珀=Whisper"></textarea>
+            <textarea id="glossary-input" rows="4" spellcheck="false" aria-label="术语表规则" placeholder="示例：&#10;Open AI=OpenAI&#10;微斯珀=Whisper"></textarea>
             <div class="panel-actions">
               <button type="button" class="btn btn-secondary" id="glossary-preview">预览替换</button>
               <button type="button" class="btn btn-primary" id="glossary-apply" disabled>应用替换</button>
@@ -156,14 +156,25 @@
           <div class="panel" id="qc-panel" hidden>
             <h3>字幕质检</h3>
             <div class="qc-settings">
-              <label>单条最长（秒）<input type="number" id="qc-max-duration" min="1" max="60" step="0.5" value="8" /></label>
-              <label>最短间隔（毫秒）<input type="number" id="qc-min-gap" min="0" max="5000" step="10" value="40" /></label>
-              <label>最大阅读速度（字/秒）<input type="number" id="qc-max-cps" min="1" max="40" step="0.5" value="9" /></label>
+              <label>单条最长（秒）<input type="text" inputmode="decimal" id="qc-max-duration" value="8" /></label>
+              <label>最短间隔（毫秒）<input type="text" inputmode="numeric" id="qc-min-gap" value="40" /></label>
+              <label>最大阅读速度（字/秒）<input type="text" inputmode="decimal" id="qc-max-cps" value="9" /></label>
             </div>
             <div class="panel-actions">
               <button type="button" class="btn btn-secondary" id="qc-run">开始检查</button>
             </div>
             <div id="qc-results" class="panel-list" aria-live="polite"></div>
+
+            <div class="qc-srt">
+              <h4>检查一段 SRT</h4>
+              <p class="panel-hint">粘贴外部 SRT，用同一套规则检查重叠、超长和阅读速度。</p>
+              <textarea id="qc-srt-input" rows="5" spellcheck="false" aria-label="待检查的 SRT" placeholder="粘贴 SRT 字幕内容"></textarea>
+              <div class="panel-actions">
+                <button type="button" class="btn btn-secondary" id="qc-srt-sample">载入重叠示例</button>
+                <button type="button" class="btn btn-secondary" id="qc-srt-run">检查这段 SRT</button>
+              </div>
+              <div id="qc-srt-results" class="panel-list" aria-live="polite"></div>
+            </div>
           </div>
 
           <ol class="segments" id="segments" aria-label="带时间戳的转写分段"></ol>

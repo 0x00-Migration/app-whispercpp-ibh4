@@ -4,6 +4,8 @@ Star Hunter 比赛项目，参赛账号 `ibh4`，应用 ID `whispercpp`，显示
 
 这是一个完全在本机运行的语音转写应用：选择一段中文或英文录音，应用用随安装包携带的 ffmpeg 把音频转换为 16kHz 单声道 PCM，再用随包携带的 whisper.cpp 多语言模型识别，显示带时间戳的分段文字，并导出 UTF-8 SRT 字幕。应用首次运行不再下载模型，断网也能工作。
 
+本轮在原有整段转写基础上增加了长录音真实进度/取消、单句局部重转（含修订历史与撤销）、术语表整词边界、可粘贴 SRT 的字幕质检，以及能跳到正确录音时间的本地历史检索。
+
 ## 1. 上游项目、版本与许可证
 
 | 组成 | 版本 / 来源 | 许可证 |
@@ -25,36 +27,42 @@ Star Hunter 比赛项目，参赛账号 `ibh4`，应用 ID `whispercpp`，显示
 
 ## 2. 相对原项目改了什么，为什么
 
-whisper.cpp 上游提供命令行的 `whisper-cli`。本项目把它做成 Dopame 窗口应用，新增：
+whisper.cpp 上游提供命令行的 `whisper-cli`，只能整段处理音频。本项目把它做成 Dopame 窗口应用，新增：
 
 - Bun 后端把「上传、转码、识别、进度、取消、错误」组织成任务队列；同一时间只运行一个模型进程，避免多个进程耗尽内存。
 - 中文界面：首页突出「选择音频、识别语言、开始转写」，结果页提供播放、带时间戳的分段、复制、导出 SRT。
-- 真实进度：识别阶段的百分比直接解析 `whisper-cli --print-progress` 的输出；音频转换和排队阶段显示阶段名。
-- 真实 SRT：由识别结果的时间戳生成，不是固定样例。
-- 任务隔离：每个任务独立目录和 UUID；文件名做安全处理；损坏音频、子进程失败、取消都有可读提示。
-- 字幕人工校订（保留修改历史）、术语表批量纠正、字幕质检、历史转写搜索并跳转播放。
-- 同源 `/api/actions/*` 接口，提供音频导入 ID 和任务 ID，便于外部总管调用。
+- 真实进度与事件：识别阶段百分比直接解析 `whisper-cli --print-progress` 输出；后端为每个任务记录带 ISO 时间戳的事件（排队、阶段、进度、进程启动/退出、取消、清理、完成/失败），可通过 `/api/jobs/:id/events` 读取。
+- 取消加固：正在运行的 CPU 子进程会收到 SIGTERM/SIGKILL；临时 WAV/JSON 被清理；迟到的子进程回调不会把已取消任务改成完成；取消后队列立即释放。
+- 单句局部重转：用随包 ffmpeg 按句起止时间截出局部音频，再用随包 whisper.cpp 重新识别；并排展示原句与候选，只有点击「采纳」才替换文字并写入修订历史；支持撤销、候选相同、取消、失败和手工修改冲突保护。
+- 真实 SRT：由当前字幕（含手工修改和采纳的候选）生成，不是固定样例。
+- 任务隔离：每个任务独立目录和 UUID；文件名安全处理；损坏音频、子进程失败、取消都有可读提示。
+- 术语表整词匹配：`XR-100` 不会误替换更长的 `XR-1000`。
+- 字幕质检：检查重叠、超长、阅读速度，也可粘贴外部 SRT 检查。
+- 历史检索：按文件名或字幕内容搜索，搜索词所在句的时间会随结果返回，打开后跳到对应音频时间。
+- 随包中文字体：页面不依赖 Dopame 运行环境是否安装中文字体。
 
 ## 3. 程序结构与通信方式
 
 ```
 index.html              中文界面
-src/app.js              前端逻辑（上传、进度轮询、分段、复制、导出、编辑、质检、历史）
+src/app.js              前端逻辑（上传、进度、分段、试听、局部重转、复制、导出、编辑、质检、历史）
+src/text.js             纯函数：术语表边界、SRT 解析、字幕质检（有单元测试）
 public/styles.css       样式
-public/fonts/           随包中文字体（Noto Sans SC WOFF2），避免运行环境缺字显示方框
+public/fonts/           随包中文字体（Noto Sans SC WOFF2）
 public/whisper/bin/     whisper-cli（构建产物）、ffmpeg（固定版本）
 public/whisper/models/  ggml-base.bin（不进入 Git，由脚本准备）
 server.ts               Bun 后端入口，同源 /api/
-server/jobs.ts          任务队列、子进程、进度解析、SRT、历史持久化
+server/jobs.ts          任务队列、事件、取消清理、局部重转、修订历史、SRT、历史持久化
 server/srt.ts           SRT 时间格式与文件头
 scripts/                环境、资源、样例与验证脚本
 samples/                可再分发的合成测试音频（Windows SAPI 生成）
 ```
 
 - 前端通过同源 `fetch('/api/…')` 访问后端。Dopame 的后端没有 TCP 端口，`acde-listen.js` 把 `listen(3000)` 变成 Unix socket。
-- 后端用 `child_process.spawn(命令, 参数数组)` 启动随包程序，不经过 shell，不存在拼接命令注入。
-- 后端按以下顺序寻找资源：`web/whisper`（打包后）→ `public/whisper`（源码直接运行）。首次使用时把 `whisper-cli`、`ffmpeg` 复制到应用数据目录并 `chmod 755`，因此安装包只读、可执行位丢失时仍能工作。模型直接从安装包读取，不复制、不下载。
+- 后端用 `child_process.spawn(命令, 参数数组)` 启动随包程序，不经过 shell。
+- 资源查找：`web/whisper`（打包后）→ `public/whisper`（源码直接运行）。首次使用时把 `whisper-cli`、`ffmpeg` 复制到应用数据目录并 `chmod 755`。模型直接从安装包读取，不复制、不下载。
 - 应用数据在 `$XDG_DATA_HOME/acde/apps/whispercpp/`，任务和上传文件按 UUID 分目录保存。
+- 实验观察到的长录音进度：whisper.cpp 在 264.98 秒音频上依次输出 9%、19%、30%……100%，约每 1.8 秒一格；页面轮询周期 700ms，因此能看到多个真实中间百分比，不使用计时器模拟。
 
 ### HTTP 接口
 
@@ -62,14 +70,20 @@ samples/                可再分发的合成测试音频（Windows SAPI 生成�
 | --- | --- | --- |
 | GET | `/api/health` | 引擎文件是否齐全 |
 | POST | `/api/actions/import_audio` | 表单字段 `file`，返回 `audioId`、文件名、大小 |
-| POST | `/api/actions/start_transcription` | JSON `{audioId, language}`，`language` 为 `zh` 或 `en`，返回任务 |
-| GET | `/api/actions/get_transcript?jobId=` | 返回状态、进度、分段、时间戳与修改历史 |
+| POST | `/api/actions/start_transcription` | JSON `{audioId, language}`，返回任务 |
+| GET | `/api/actions/get_transcript?jobId=` | 返回状态、进度、分段、时间戳、事件与修改历史 |
 | GET | `/api/actions/export_srt?jobId=` | 返回 UTF-8 SRT 附件 |
 | POST | `/api/actions/cancel` | JSON `{jobId}` |
-| GET | `/api/jobs/:id` | 轮询任务状态 |
+| GET | `/api/jobs/:id` | 轮询任务状态（含事件） |
+| GET | `/api/jobs/:id/events` | 该任务带时间戳的后端事件 |
 | GET | `/api/jobs/:id/audio` | 原始音频播放，支持 Range |
 | PATCH | `/api/jobs/:id/segments` | JSON `{texts: {段号: 新文字}}`，保留旧版本 |
-| GET | `/api/history?q=` | 历史转写，按文字或文件名搜索 |
+| POST | `/api/jobs/:id/segments/:segmentId/retranscribe` | JSON `{startMs?, endMs?}`，创建单句重转任务 |
+| GET | `/api/retasks/:id` | 单句重转状态、候选、实际输入时长、当前原句 |
+| POST | `/api/retasks/:id/cancel` | 取消单句重转并清理局部音频 |
+| POST | `/api/retasks/:id/adopt` | JSON `{expectedText}`，采纳候选并写入修订历史 |
+| POST | `/api/jobs/:id/segments/:segmentId/undo` | 撤销该段最近一次修改 |
+| GET | `/api/history?q=` | 历史转写，返回匹配段落的 `matchMs` |
 
 ## 4. 随包资源的固定版本与校验
 
@@ -82,19 +96,19 @@ samples/                可再分发的合成测试音频（Windows SAPI 生成�
   `6d0c625dbd3f604ed2618981ba6fee7e29678855ab741d654cfc9effb0226624`，68,174,760 字节。
 - 下载 `ggml-base.bin` 并校验 SHA-256：
   `60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe`，147,951,465 字节。
-- 两个大文件都超过 Git 单文件限制，因此不提交到 Git；从全新克隆执行本脚本即可准备，构建流程不依赖开发机上的临时文件。
-- 中文字体 `public/fonts/NotoSansSC-Regular.woff2`（11,423,020 字节，SIL OFL 1.1）直接提交在仓库中，安装包不依赖 Dopame 运行环境是否安装了中文字体。
+- 两个大文件都超过 Git 单文件限制，因此不提交到 Git；从全新克隆执行本脚本即可准备。
+- 中文字体 `public/fonts/NotoSansSC-Regular.woff2`（11,423,020 字节，SIL OFL 1.1）直接提交在仓库中。
 
 ## 5. 从全新克隆构建（Linux x86_64）
 
-目标程序是 Linux ELF，必须在 Linux 环境构建和运行；Windows 不能把 ELF 当作本机可执行文件启动。本项目在 WSL2 Ubuntu 中完成构建和测试（`acdev`、Bun、`acdev build` 都在 Linux 里执行）。
+目标程序是 Linux ELF，必须在 Linux 环境构建和运行；Windows 不能把 ELF 当作本机可执行文件启动。本项目在 WSL2 Ubuntu 中完成构建和测试。
 
 ```bash
 # Ubuntu 22.04/24.04，x86_64
 bash scripts/wsl-bootstrap.sh     # 安装 cmake/ffmpeg/patchelf/zstd、Bun 1.4.5、acdev 0.1.3
 bash scripts/fetch-assets.sh      # 构建 whisper-cli，下载并校验 ffmpeg 与模型
 bun install --frozen-lockfile
-bun test server                    # 11 项单元测试
+bun test                           # 19 项单元测试（server + src/text）
 acdev check --platform linux
 acdev build                        # 输出 .acde/
 ```
@@ -105,12 +119,14 @@ acdev build                        # 输出 .acde/
 bash scripts/fresh-clone-build.sh  # 默认克隆 origin 到 /tmp/whispercpp-clean
 ```
 
-资源与样例的校验：
+资源、后端、运行时验证：
 
 ```bash
-bash scripts/test-engine.sh              # 直接测 ffmpeg -> whisper-cli 链路
-bash scripts/test-packaged-backend.sh    # 通过打包后端的 Unix socket 跑完整 API
-acdev test e2e/transcribe.e2e.ts         # 在 Dopame 运行时里跑 4 项端到端测试
+bash scripts/test-engine.sh              # ffmpeg -> whisper-cli 引擎链路
+bash scripts/test-packaged-backend.sh    # 打包后端的英文/中文/SRT/错误/取消/历史
+bash scripts/test-long-cancel.sh         # 长音频进度/取消/清理/中文/SRT/局部重转耗时
+bash scripts/test-segment-retask.sh      # 局部重转边界/冲突/撤销/重启持久化
+acdev test e2e/transcribe.e2e.ts         # Dopame 运行时 7 项 E2E
 ```
 
 `acdev dev` / `acdev test` 需要 `acdev runtime`，它要求 glibc 2.39 和可用的 Vulkan 驱动；在 Ubuntu 24.04 上可加装：
@@ -119,98 +135,148 @@ acdev test e2e/transcribe.e2e.ts         # 在 Dopame 运行时里跑 4 项端�
 bash scripts/wsl-runtime-deps.sh
 ```
 
-## 6. 四项验收步骤与预期结果
+## 6. 测试音频
 
-测试音频为合成语音（Windows SAPI，Zira 英语 / Huihui 普通话），可再分发：
+所有样例都是为本项目编写的文本，用 Windows SAPI（Zira 英文 / Huihui 中文）合成，可随项目再分发。生成脚本 `scripts/make-samples.ps1`，文本在 `samples/*.txt`。
 
-| 文件 | 时长 | 文本 | 预期关键词 |
+| 文件 | 时长 | 内容 | 用途 |
 | --- | --- | --- | --- |
-| `samples/en.m4a` | 7.36 秒 | The quick brown fox jumps over the lazy dog. Speech recognition turns spoken words into written text. | quick brown fox / speech recognition / written text |
-| `samples/zh.m4a` | 9.31 秒 | 今天天气很好。我们正在测试本地的语音转写功能，希望它能准确识别中文。 | 今天天气 / 语音转写 / 中文 |
+| `en.m4a` | 7.36 秒 | The quick brown fox… / Speech recognition… | 快速英文验收 |
+| `zh.m4a` | 9.29 秒 | 今天天气很好。我们正在测试本地的语音转写功能… | 中文验收 |
+| `en3.m4a` | 14.34 秒，4 段 | The harbor lights… / Our new radio… / The engineer… / By sunset… | 首句、中间句、末句与局部重转 |
+| `long-en.m4a` | 264.98 秒（4.42 分钟），57 段 | 自写港口故事，连续语音 | 长录音进度与取消 |
+| `harbor-a.m4a` | 4.36 秒 | The bell rang at noon. The harbor was full of light. | 历史搜索，harbor 在第二句 |
+| `harbor-b.m4a` | 4.71 秒 | The boat left at dawn. A quiet harbor waited for the morning. | 历史搜索，harbor 在第二句 |
 
-| # | 操作 | 预期结果 | 实测结果 |
+`long-en.txt` 是自写文本，不含第三方版权内容。测试机为 WSL2 Ubuntu、16 核 CPU、CPU 推理。
+
+## 7. 四项核心验收与实测
+
+| # | 操作 | 预期 | 实测 |
 | --- | --- | --- | --- |
-| 1 | 选择 `en.m4a`，选 English，点「开始转写」 | 依次出现排队、音频转换、识别（真实百分比）、完成；失败时有可读错误 | 打包后端实测状态 `transcribing(0%) → completed(100%)`；短音频转码很快，界面阶段仍会按真实状态切换；处理耗时 1.393 秒 |
-| 2 | 在结果页查看分段、点时间戳、点复制 | 每段有起止时间和文字；点击时间戳跳转播放；复制成功提示 | 英文 2 段，时间戳 `00:00:00,000 → 00:00:03,280` 与 `00:00:03,280 → 00:00:07,280`；中文 1 段 `00:00:00,000 → 00:00:09,310` |
-| 3 | 点「导出 SRT」，用独立字幕解析器打开 | UTF-8 文件，逐条含序号、起止时间、正文 | 导出通过独立 Python 字幕解析器校验（序号连续、时间递增、正文非空），ffprobe 将文件识别为 `subrip` 字幕流；中文字幕为 UTF-8；文件头为 `Content-Type: text/plain; charset=utf-8` |
-| 4 | 同一个安装包，分别选中文和 English | 中文得到中文转写，不是英文翻译；英文得到英文 | 中文输出「今天天气很好。我们正在测试本地的语音转写功能,希望它能准确识别中文。」；英文输出与原文一致；中文提示词用于稳定简体输出 |
+| 1 | 选择长录音，识别语言，开始 | 多个真实中间进度；可取消 | 页面依次看到「音频转换中」、识别 0%、9%、19%；后端事件记录 `progress 9%`、`progress 19%`。完整长录音（264.08 秒）共 57 段，包内后端耗时 16.608 秒 |
+| 2 | 查看分段、点时间戳、复制 | 起止时间与文字；复制成功 | 英文 2 段、中文 1 段、en3 4 段；E2E 直接读取系统剪贴板核对全文 |
+| 3 | 导出 SRT，用独立解析器打开 | UTF-8、序号/时间/正文 | Python 严格解析通过；`ffprobe` 识别为 `subrip` 字幕流；中文 SRT 为 UTF-8 |
+| 4 | 同一安装包分别中文/英文 | 中文不是英文翻译 | 中文输出「今天天气很好。我们正在测试本地的语音转写功能,希望它能准确识别中文。」；英文与原句一致 |
 
-中文模型输出示例（实测）：
+### 长录音取消实测
 
-```
-今天天气很好。我们正在测试本地的语音转写功能,希望它能准确识别中文。
-```
+- 在识别 19% 时点击取消；任务状态为 `canceled`，没有 `completed` 事件。
+- 后端事件包含 `cancel_requested`、`process_exit`、`cleanup`；取消后 `whisper-cli` 与 `ffmpeg` 均无残留进程。
+- 任务目录中的 `audio-16k.wav` 和 `transcript.json` 已删除，上传原音频和 `job.json` 保留用于回看。
+- 取消后立即提交中文音频，任务正常开始、完成并导出 SRT，证明队列已释放。
+- 本轮没有用计时器模拟百分比；以上数值来自 whisper.cpp 的 `--print-progress`。
 
-## 7. 新功能
+## 8. 单句局部重转与修订历史
 
-1. **字幕人工校订与修改历史**：每段时间戳右侧的「编辑」可改文字；后端为每次修改保存旧版本（最多 20 条），界面上可展开查看修改时间与旧文字。
-2. **术语表批量纠正**：按「原词=替换词」每行一条，先预览命中次数，再一次性应用到全部字幕；替换同样进入修改历史。
-3. **字幕质检**：可配置「单条最长秒数、最短间隔毫秒、最大阅读速度字/秒」，检查超长、重叠/间隔过短、阅读速度过快，问题可点击跳回音频。
-4. **历史转写检索**：完成的任务保存在本机，可按文件名或字幕内容搜索；打开历史记录后可播放、跳转、编辑与再次导出 SRT。
+每条字幕右侧新增「试听」和「重转」：
 
-这些功能不改变四项核心验收路径。
+1. 「试听」只播放该句起止范围，到句尾自动暂停。
+2. 「重转」默认填入该句起止秒数，可微调；后端用随包 ffmpeg 截出局部 WAV（16kHz 单声道），再交给随包 whisper.cpp。
+3. 后端记录实际推理输入时长（读取截出 WAV 的真实数据长度），界面并排显示原句与候选，以及「实际输入 X 秒 / 整段 Y 秒」。
+4. 只有点击「采纳」才替换文字，时间轴完全不变，并写入现有修订历史；「撤销最近修改」可回退。
+5. 候选与原句相同时返回「候选与原句相同，无需修改」，不产生修订。
+6. 重转期间手工修改原句：首次采纳会被 409 拒绝，界面保留手工稿并重新并排显示；第二次明确点击采纳才覆盖，手工稿仍留在修订历史。
+7. 取消重转：CPU 子进程退出，局部 WAV/JSON 清理，界面显示「已取消」。
+8. 首句、末句和 150 毫秒极短范围都实测完成；极短范围会自动扩展到 400 毫秒并标注。
 
-## 8. 总管可操作与可调用
+实测数据（同一台机器，CPU 推理）：
+
+| 场景 | 整段音频 | 整段耗时 | 局部输入 | 局部耗时 |
+| --- | --- | --- | --- | --- |
+| en3 中间句 | 13.52 秒 | 1.67 秒 | 3.68 秒 | 1.26 秒（界面 1.29 秒） |
+| 长录音中间句 | 264.08 秒 | 16.61 秒 | 2.96 秒 | 1.41 秒 |
+
+首句输入 3.12 秒、末句输入 2.64 秒、极短范围扩展后 400 毫秒；首句和末句的起止时间、文字在采纳后保持不变。采纳后复制、SRT、历史搜索读到同一版本；撤销并重开后结果保持。
+
+## 9. 创新对照表（评审可复现）
+
+| 上游能力 | 本应用新增行为 | 样例 | 操作 | 预期结果 |
+| --- | --- | --- | --- | --- |
+| `whisper-cli` 只能整段转写 | 局部重转 + 修订历史/撤销（合并申报，避免重复） | `en3.m4a` | 转写后点第 2 段「重转」→「开始重新识别」→「采纳」；再「撤销最近修改」 | 实际输入约 3.7 秒，远短于整段 13.5 秒；只改第 2 段，首尾时间戳不变；采纳/撤销进入修订历史 |
+| 无术语表 | 整词边界批量替换 | 把字幕改为两句 `XR-100`、一句 `XR-1000` | 术语表填 `XR-100=XR-200` →「预览替换」→「应用替换」 | 预览显示 2 处；应用后 `XR-1000` 保持原样，不误替换 |
+| 无字幕质检 | 重叠/超长/阅读速度 + 粘贴 SRT | 内置「载入重叠示例」 | 字幕质检 →「载入重叠示例」→「检查这段 SRT」 | 报告「第 1 条与第 2 条时间重叠 600 毫秒」 |
+| 无历史检索 | 同一词检索并跳到正确录音时间 | `harbor-a.m4a`、`harbor-b.m4a`（harbor 都在第二句） | 分别转写两份，搜索 `harbor`，依次打开两条结果 | 两条结果分别打开正确录音，播放头跳到第二句（>1 秒），不是从头开始 |
+
+## 10. 评审短流程
+
+1. 打开应用，选择 `samples/en3.m4a`，语言选 English，点「开始转写」。
+2. 等待 4 段结果出现；点第 2 段「试听」，确认只播放该句。
+3. 点第 2 段「重转」，保持默认范围（3.1–6.8 秒），点「开始重新识别」。
+4. 查看并排原文/候选和「实际输入 3.7 秒 / 整段 13.5 秒」，点「采纳候选」。
+5. 展开该段修改历史，点「撤销最近修改」；关闭并重开应用，历史中仍是撤销后的文字。
+6. 点「导出 SRT」，用播放器或 `ffprobe` 打开；再点「复制全文」核对剪贴板。
+
+术语表与质检的反例按第 9 节表格操作。
+
+## 11. 总管可操作与可调用
 
 ### 可操作
 
-- 文件选择：`选择音频文件` 按钮关联隐藏 `<input type="file">`，支持键盘 Enter 和拖放。
-- 语言：原生单选按钮（中文 / English），方向键可切换，标签文字可见。
-- 开始、取消、复制、导出、编辑、术语表、质检、历史检索都是原生按钮或输入框，带可读名称和焦点样式。
-- 进度条使用 `role="progressbar"`，有百分比时写 `aria-valuenow`，无精确百分比时写 `aria-valuetext`（阶段名）；错误使用 `role="alert"`。
-- 两种语言流程都只用同一套语义控件完成。
+- 语义名称唯一：`选择音频文件`、`中文 普通话录音`、`English 英语录音`、`开始转写`、`取消转写`、`复制全文`、`导出 SRT`、`播放音频`、`播放进度`；每段的 `试听第 N 段`、`重新识别第 N 段`、`复制第 N 段文字`、`编辑第 N 段文字`、`撤销第 N 段最近修改` 也唯一。
+- 进度条 `role="progressbar"`：有百分比时写 `aria-valuenow`，无精确百分比时写 `aria-valuetext`（阶段名）；状态胶囊 `role="status"` 实时播报；错误和取消用 `role="alert"`。
+- 转写完成后焦点落在「转写结果」标题；采纳/撤销后焦点回到该段「重新识别」按钮。
+- 系统文件选择取消：页面保持未选择状态；保存对话框取消：显示「已取消导出」，不产生文件也不崩溃。
+- 每个 E2E 用例都从全新的临时 HOME 和数据目录开始，并重新选择新音频，不复用上一次任务状态。
+- E2E 覆盖纯键盘流程：Tab/焦点到「选择音频文件」→ Enter 打开选择器 → 空格选 English → Enter 开始 → Enter 复制。
 
-### 可调用
+**真正 Dopame 总管实测：未完成。** 本机没有可用的 Dopame 桌面/总管会话，`acdev vm` 也没有现成镜像；本轮用 acdev 运行时的语义定位与键盘自动化作为证据，不能写成自然语言总管已验收。
 
-后端已把三个建议动作实现为真实 HTTP 处理函数，并额外提供取消：
+### 可调用 / actions 工具链结论（2026-12-02）
 
-- `POST /api/actions/import_audio`：导入音频，返回 `audioId`（ID 发现方式）。
-- `POST /api/actions/start_transcription`：接受 `audioId` 和 `language`，执行真实转写，返回 `jobId`。
-- `GET /api/actions/get_transcript?jobId=`：返回时间戳和文字。
-- `GET /api/actions/export_srt?jobId=`：生成可取回的 SRT 文件。
+实测 acdev 0.1.3：
 
-验证状态要分清：
+- `https://pkgs.dopame.ai/acdev/latest.json` 返回 `0.1.3`（tag `v0.1.3`，commit `0b5675208ed53cd335073c0289fe40e271d8880e`），即当前公开最新版。
+- `acdev --help` 没有 `call` 命令。
+- 项目自带 `acde.config.schema.json` 没有 `actions` 字段且 `additionalProperties: false`，写入会导致 `acdev check` 失败。
+- `@acde/api` 0.1.3 的 `app.d.ts` / 模块声明没有 `acde:actions` 导出。
+- 公开网络检索没有找到 Dopame actions / `acdev call` 的公告或文档。
 
-- **处理函数测试：通过。** `bun test server` 覆盖健康检查、参数校验、文件导入、404；`scripts/test-packaged-backend.sh` 在打包产物上通过 Unix socket 跑通了英文、中文、SRT、损坏音频、取消和历史。
-- **正式调用通路：未验证。** 当前 acdev 0.1.3 没有 `acdev call` 命令；`acde.config.schema.json` 不允许 `actions` 字段（`additionalProperties: false`），写入会导致 `acdev check` 失败。因此没有在配置里声明 actions，也没有冒充已经通过官方调用链路验证。等在支持 actions 的 acdev 版本上，可直接把上述四个 HTTP 处理函数注册为动作。
+因此保持可构建配置，不声明 actions；后端继续保留真实 HTTP 处理函数作为共用实现：
 
-## 9. 测试与实测数据
+- `POST /api/actions/import_audio`
+- `POST /api/actions/start_transcription`
+- `GET /api/actions/get_transcript?jobId=`
+- `GET /api/actions/export_srt?jobId=`
+- `POST /api/actions/cancel`
 
-- 单元测试：`bun test server`，11 项通过。
-- 打包后端回归：`scripts/test-packaged-backend.sh` 全部通过（英文、中文、SRT、损坏音频、取消、历史、特殊文件名）。
-- Dopame 运行时 E2E：`acdev test e2e/transcribe.e2e.ts`，4 项通过：
-  1. 英文录音：上传、进度、2 段结果、播放器控件、复制全文（直接读取系统剪贴板核对）、通过保存对话框导出 SRT 并核对文件内容。
-  2. 普通话录音：得到简体中文转写，不是英文翻译。
-  3. 纯键盘流程：焦点选择音频、Enter 打开文件选择、空格选 English、Enter 开始、Enter 复制。
-  4. 损坏音频：显示「音频转换失败」和失败状态。
-- 运行环境：Ubuntu 24.04 WSL2，acdev runtime 0.1.3，Vulkan lavapipe（软件渲染，测试机 WSL 的 GPU 透传使用 Dozen 不稳定，未启用）。
-- 音频时长：英文 7.28 秒（识别时间戳），中文 9.31 秒。
-- 实际转写耗时（打包后端，WSL2 Ubuntu 22.04，16 核 CPU，CPU 推理）：
-  - 英文：1.393 秒（7.28 秒音频，约 5.2 倍实时）
-  - 中文：1.593 秒（9.31 秒音频，约 5.8 倍实时）
-  - 运行时界面显示：英文 1.5 秒、1.6 秒（不同一次运行）。
-- 包大小：231,803,238 字节（约 222 MiB），其中模型约 141 MiB、ffmpeg 约 65 MiB、中文字体约 11 MiB。
-- 运行依赖：x86_64 Linux，CPU 支持 AVX2（2013 年后主流桌面 CPU）；不需要 NVIDIA 驱动或 CUDA。
-- GitHub Actions：功能提交 `228f2def4d52105b8838464e8a9322f89f4c9e4b` 的 “Check and build” 全部步骤成功（安装依赖、准备随包资源、单元测试、`acdev check --platform linux`、`acdev build`、上传产物）；产物 `package-228f2de...` 压缩后 169,798,640 字节。
-- CI 链接：https://github.com/0x00-Migration/app-whispercpp-ibh4/actions/runs/46681504159
-- 最终提交号：以仓库 `main` 分支 HEAD 为准；代码与资源准备逻辑见上条功能提交。
+处理函数测试通过（单元测试 + 打包后端脚本）；**正式 `acdev call` 通路未验证**，不能把 HTTP 测试列为正式调用通过。
+
+## 12. 测试与实测数据
+
+- 单元测试：`bun test`，19 项通过（6+1 项 HTTP API、5 项 SRT、7 项术语/质检纯函数）。
+- Dopame 运行时 E2E：`acdev test e2e/transcribe.e2e.ts`，7 项通过，93.95 秒：
+  1. 英文：文件选择取消、转写、唯一名称、焦点、复制、保存取消、导出 SRT。
+  2. 中文：简体中文而非翻译。
+  3. 纯键盘英文流程。
+  4. 损坏音频：可读错误。
+  5. 长录音：真实进度 0/9/19%，取消、事件、清理、中文与 SRT。
+  6. 局部重转：默认范围、失败提示、候选、采纳、复制、SRT、历史、候选相同、撤销、重开、取消、手工修改冲突。
+  7. 术语表反例、重叠 SRT、两份录音的历史检索与播放跳转。
+- 打包后端脚本：`test-packaged-backend.sh`、`test-long-cancel.sh`、`test-segment-retask.sh` 全部通过。
+- 断网验证：`unshare -n bash scripts/test-segment-retask.sh` 通过，局部重转在无网络命名空间内完成。
+- 包大小：231,834,914 字节（约 221 MiB；`du` 块占用 222M）。
+- 运行依赖：x86_64 Linux，CPU 支持 AVX2；不需要 NVIDIA 驱动或 CUDA。
+- 全新克隆构建：通过，资源 SHA-256 一致。
+- GitHub Actions / 提交号：合入 `main` 后补充；本文件更新会触发新的 CI。
 
 CI 通过只代表模板检查和构建成功，不代表官方环境验收通过。
 
-## 10. 已知限制与需要官方环境确认的事项
+## 13. 已知限制与需要官方环境确认的事项
 
-- 只在 WSL2 Ubuntu 22.04 / 24.04 上构建和测试，尚未在真实的 Dopame OS 机器上运行；两者都使用同一 Linux x86_64 产物、acdev 0.1.3 和 contract level 1。
-- `acdev runtime` 需要 glibc 2.39 和 Vulkan。WSL 的 Ubuntu 22.04 只有 glibc 2.35，因此运行时验证使用 Ubuntu 24.04 与 lavapipe；Dopame OS 的真实 GPU 驱动表现仍需官方环境确认。
-- 无头运行环境没有声音输出设备：播放器控件、进度拖动、分段跳转和时长显示已验证，实际扬声器出声未在本机验证。
-- 窗口标题栏由运行时绘制，需要系统装有中文字体；页面自带 Noto Sans SC，正文和字幕不依赖系统字体。
-- ffmpeg 4.1 是 2018 年的静态构建，覆盖 WAV/MP3/M4A/OGG/FLAC/WEBM 等常见格式；极新的编码格式可能不支持。
-- base 模型体积和精度是折中；中文用提示词稳定简体输出，但其它录音仍可能出现繁体或错字。
-- 应用一次只处理一个任务（其余排队），避免多个模型进程耗尽内存；上传上限 100MB。
-- 语音识别耗时与 CPU 有关；RTX 4060 的 CUDA 加速未纳入本包，以保证无 GPU 环境可用。
-- `acdev call` / actions 在 0.1.3 不可用，正式动作调用通路仍需在支持该功能的官方版本上确认。
+- 只在 WSL2 Ubuntu 22.04 / 24.04 上构建和测试，尚未在真实 Dopame OS 机器上运行；GPU 驱动与 Vulkan 表现需官方环境确认。
+- 本机没有真正的 Dopame 总管；自然语言总管实测仍待完成。现有证据是 acdev 运行时的语义/键盘自动化。
+- `acdev call` / actions 在 0.1.3 不可用，正式动作通路仍需支持该功能的官方版本确认。
+- 无头运行环境没有声音输出设备：播放器控件、进度、分段跳转和 `currentTime` 已通过 E2E，实际扬声器出声未验证。
+- 窗口标题栏由运行时绘制，需要系统装有中文字体；页面正文和字幕自带 Noto Sans SC。
+- ffmpeg 4.1 是 2018 年静态构建，极新的编码格式可能不支持。
+- base 模型精度有限；中文用提示词稳定简体，但其它录音仍可能出现繁体或错字。
+- 局部重转每次都要重新加载模型，短句的推理耗时包含约 0.6 秒固定开销，不是按音频时长线性缩短；输入音频时长本身显著缩短。
+- 应用一次只处理一个整段任务或一个单句重转，其余拒绝/排队，避免多模型进程耗尽内存；上传上限 100MB。
+- RTX 4060 的 CUDA 加速未纳入本包，以保证无 GPU 环境可用。
 
-## 11. 实际使用的 AI 工具
+## 14. 实际使用的 AI 工具
 
-- TRAE IDE 的编码智能体（模型：DeepSeek-V4.1-Flash）：用于代码编写、脚本调试、文档整理与测试执行。
-- acdev 0.1.3 自带的官方 skill 文档：作为 Dopame 后端、资源、测试与运行时行为的依据。
+- TRAE IDE 的编码智能体（模型：DeepSeek-V4.1-Flash）：代码编写、脚本调试、测试执行与文档整理。
+- acdev 0.1.3 自带的官方 skill 文档：Dopame 后端、资源、测试与运行时行为依据。
 - 未使用其它代码生成服务；所有构建、运行和测试结果均来自本机实际执行。

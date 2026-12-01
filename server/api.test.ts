@@ -69,4 +69,28 @@ describe('HTTP API', () => {
     const response = await post('/api/actions/cancel', {})
     expect(response.status).toBe(400)
   })
+
+  test('exposes retask, undo and event routes', async () => {
+    const id = '00000000-0000-4000-8000-000000000000'
+    const retaskStart = await app.fetch(
+      new Request(`http://localhost/api/jobs/${id}/segments/1/retranscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      }),
+    )
+    expect(retaskStart.status).toBe(404)
+    const undo = await app.fetch(new Request(`http://localhost/api/jobs/${id}/segments/1/undo`, { method: 'POST' }))
+    expect(undo.status).toBe(404)
+    const events = await app.fetch(new Request(`http://localhost/api/jobs/${id}/events`))
+    expect(events.status).toBe(404)
+    const retask = await app.fetch(new Request(`http://localhost/api/retasks/${id}`))
+    expect(retask.status).toBe(404)
+    const adopt = await post(`/api/retasks/${id}/adopt`, { expectedText: 'x' })
+    expect(adopt.status).toBe(404)
+    const malformed = await app.fetch(
+      new Request('http://localhost/api/jobs/not-a-uuid/segments/1/retranscribe', { method: 'POST', body: '{}' }),
+    )
+    expect(malformed.status).toBe(404)
+  })
 })

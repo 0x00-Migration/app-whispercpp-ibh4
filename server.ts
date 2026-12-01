@@ -47,7 +47,9 @@ function json(value: unknown, status = 200): Response {
 }
 
 function fail(error: unknown): Response {
-  if (error instanceof HttpError) return json({ error: error.message, code: error.status }, error.status)
+  if (error instanceof HttpError) {
+    return json({ error: error.message, code: error.status, ...(error.details ?? {}) }, error.status)
+  }
   const message = error instanceof Error && error.message ? error.message : '服务器处理失败。'
   return json({ error: message.slice(0, 400), code: 500 }, 500)
 }
@@ -181,6 +183,39 @@ export default {
       if (path === '/api/history' && method === 'GET') {
         const query = (url.searchParams.get('q') ?? '').trim()
         return json({ items: await (await manager()).history(query) })
+      }
+
+      const segmentMatch = /^\/api\/jobs\/([0-9a-f-]{36})\/segments\/(\d+)\/(retranscribe|undo)$/.exec(path)
+      if (segmentMatch) {
+        const [, id, segmentText, action] = segmentMatch
+        const segmentId = Number(segmentText)
+        const instance = await manager()
+        if (action === 'retranscribe' && method === 'POST') {
+          const body = await bodyJson(request)
+          const retask = await instance.startRetask(id, segmentId, body.startMs, body.endMs)
+          return json(retask, 202)
+        }
+        if (action === 'undo' && method === 'POST') {
+          return json(await instance.undoSegment(id, segmentId))
+        }
+      }
+
+      const retaskMatch = /^\/api\/retasks\/([0-9a-f-]{36})(?:\/(cancel|adopt))?$/.exec(path)
+      if (retaskMatch) {
+        const [, id, action] = retaskMatch
+        const instance = await manager()
+        if (!action && method === 'GET') return json(await instance.getRetask(id))
+        if (action === 'cancel' && method === 'POST') return json(await instance.cancelRetask(id))
+        if (action === 'adopt' && method === 'POST') {
+          const body = await bodyJson(request)
+          return json(await instance.adoptRetask(id, body.expectedText))
+        }
+      }
+
+      const eventsMatch = /^\/api\/jobs\/([0-9a-f-]{36})\/events$/.exec(path)
+      if (eventsMatch && method === 'GET') {
+        const job = await (await manager()).getOrLoad(eventsMatch[1])
+        return json({ jobId: job.id, events: job.events })
       }
 
       const jobMatch = /^\/api\/jobs\/([0-9a-f-]{36})(\/[a-z]+)?$/.exec(path)

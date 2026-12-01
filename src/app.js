@@ -1,3 +1,12 @@
+import {
+  QC_SAMPLE_SRT,
+  applyGlossaryToText,
+  countTermOccurrences,
+  findQcIssues,
+  parseGlossaryText,
+  parseSrt,
+} from './text.js'
+
 const $ = (selector) => document.querySelector(selector)
 
 const state = {
@@ -10,6 +19,9 @@ const state = {
   glossaryPairs: [],
   activeSegment: null,
   engineReady: false,
+  auditionEndMs: null,
+  retaskPoll: null,
+  activeRetask: null,
 }
 
 const els = {
@@ -57,6 +69,10 @@ const els = {
   qcMaxDuration: $('#qc-max-duration'),
   qcMinGap: $('#qc-min-gap'),
   qcMaxCps: $('#qc-max-cps'),
+  qcSrtInput: $('#qc-srt-input'),
+  qcSrtRun: $('#qc-srt-run'),
+  qcSrtSample: $('#qc-srt-sample'),
+  qcSrtResults: $('#qc-srt-results'),
   historyList: $('#history-list'),
   historyEmpty: $('#history-empty'),
   historySearch: $('#history-search'),
@@ -115,7 +131,13 @@ function bindEvents() {
   els.glossaryPreview.addEventListener('click', previewGlossary)
   els.glossaryApply.addEventListener('click', applyGlossary)
   els.qcRun.addEventListener('click', runQc)
+  els.qcSrtSample.addEventListener('click', loadQcSample)
+  els.qcSrtRun.addEventListener('click', runSrtQc)
   els.audio.addEventListener('timeupdate', () => {
+    if (state.auditionEndMs !== null && els.audio.currentTime * 1000 >= state.auditionEndMs) {
+      els.audio.pause()
+      state.auditionEndMs = null
+    }
     highlightActiveSegment()
     updatePlayerTime()
   })
@@ -128,6 +150,7 @@ function bindEvents() {
   els.audio.addEventListener('ended', () => setPlayLabel(false))
   els.playToggle.addEventListener('click', togglePlay)
   els.seekBar.addEventListener('input', () => {
+    state.auditionEndMs = null
     const duration = els.audio.duration
     if (!Number.isFinite(duration) || duration <= 0) return
     const value = Number(els.seekBar.value) / 1000
@@ -225,6 +248,7 @@ async function startTranscription() {
     toast('请先选择音频文件')
     return
   }
+  if (state.activeRetask) closeRetaskPanel(state.activeRetask, true)
   els.startButton.disabled = true
   els.startButton.textContent = '正在开始'
   state.job = null
@@ -388,6 +412,8 @@ function renderResult(job) {
 }
 
 function renderSegments(job) {
+  stopRetaskPolling()
+  state.activeRetask = null
   els.segments.textContent = ''
   for (const segment of job.segments) {
     const item = document.createElement('li')
@@ -425,7 +451,23 @@ function renderSegments(job) {
     editButton.textContent = '编辑'
     editButton.addEventListener('click', () => beginEdit(item, segment, job))
 
-    tools.append(copyButton, editButton)
+    const auditionButton = document.createElement('button')
+    auditionButton.type = 'button'
+    auditionButton.className = 'btn-icon'
+    auditionButton.title = '试听本段'
+    auditionButton.setAttribute('aria-label', `试听第 ${segment.id} 段`)
+    auditionButton.textContent = '试听'
+    auditionButton.addEventListener('click', () => auditionSegment(segment))
+
+    const retaskButton = document.createElement('button')
+    retaskButton.type = 'button'
+    retaskButton.className = 'btn-icon'
+    retaskButton.title = '只重新识别这一句'
+    retaskButton.setAttribute('aria-label', `重新识别第 ${segment.id} 段`)
+    retaskButton.textContent = '重转'
+    retaskButton.addEventListener('click', () => openRetaskPanel(item, segment, job))
+
+    tools.append(copyButton, editButton, auditionButton, retaskButton)
     item.append(timeButton, text, tools)
 
     if (segment.revisions && segment.revisions.length) {
@@ -441,7 +483,13 @@ function renderSegments(job) {
         row.textContent = `${Number.isNaN(when.getTime()) ? revision.at : when.toLocaleString()}：${revision.text}`
         list.append(row)
       }
-      details.append(list)
+      const undo = document.createElement('button')
+      undo.type = 'button'
+      undo.className = 'btn btn-small btn-secondary'
+      undo.textContent = '撤销最近修改'
+      undo.setAttribute('aria-label', `撤销第 ${segment.id} 段最近修改`)
+      undo.addEventListener('click', () => undoSegment(job, segment))
+      details.append(list, undo)
       item.append(details)
     }
 
@@ -450,14 +498,20 @@ function renderSegments(job) {
 }
 
 function beginEdit(item, segment, job) {
-  if (item.querySelector('textarea')) return
+  if (item.querySelector('.segment-editor')) return
+  const textNode = item.querySelector('.segment-text')
+  if (!textNode) return
+  const tools = item.querySelector('.segment-tools')
+  if (tools) tools.hidden = true
   item.classList.add('editing')
+  textNode.hidden = true
   const area = document.createElement('textarea')
+  area.className = 'segment-editor'
   area.value = segment.text
   area.rows = Math.max(2, Math.ceil(segment.text.length / 38))
   area.setAttribute('aria-label', `编辑第 ${segment.id} 段文字`)
   const actions = document.createElement('div')
-  actions.className = 'segment-tools'
+  actions.className = 'segment-editor-actions'
   const save = document.createElement('button')
   save.type = 'button'
   save.className = 'btn btn-small btn-primary'
@@ -466,6 +520,15 @@ function beginEdit(item, segment, job) {
   cancel.type = 'button'
   cancel.className = 'btn btn-small btn-secondary'
   cancel.textContent = '取消'
+
+  const finish = () => {
+    area.remove()
+    actions.remove()
+    textNode.hidden = false
+    if (tools) tools.hidden = false
+    item.classList.remove('editing')
+  }
+
   save.addEventListener('click', async () => {
     const text = area.value.trim()
     if (!text) {
@@ -473,7 +536,7 @@ function beginEdit(item, segment, job) {
       return
     }
     if (text === segment.text) {
-      renderSegments(state.job)
+      finish()
       return
     }
     try {
@@ -483,23 +546,32 @@ function beginEdit(item, segment, job) {
         body: JSON.stringify({ texts: { [segment.id]: text } }),
       })
       state.job = updated
-      renderSegments(updated)
-      toast('已保存修改')
+      if (state.activeRetask && state.activeRetask.segmentId === segment.id) {
+        textNode.textContent = text
+        finish()
+        state.activeRetask.manualEdit = true
+        state.activeRetask.onManualEdit?.(text)
+        toast('已保存修改；重转结果返回后会再次对比')
+      } else {
+        renderSegments(updated)
+        toast('已保存修改')
+      }
     } catch (error) {
       toast(error.message || '保存失败')
     }
   })
-  cancel.addEventListener('click', () => renderSegments(state.job))
+  cancel.addEventListener('click', finish)
   actions.append(save, cancel)
-  item.querySelector('.segment-text').replaceWith(area)
-  item.append(actions)
+  textNode.after(area)
+  area.after(actions)
   area.focus()
   area.setSelectionRange(area.value.length, area.value.length)
 }
 
 function seekTo(ms) {
+  state.auditionEndMs = null
   els.resultCard.hidden = false
-  if (!els.audio.src) {
+  if (!els.audio.getAttribute('src')) {
     state.pendingSeekMs = ms
     return
   }
@@ -513,6 +585,345 @@ function seekTo(ms) {
   scrollSegmentIntoView(ms)
 }
 
+function auditionSegment(segment) {
+  state.auditionEndMs = segment.endMs
+  if (!els.audio.getAttribute('src')) {
+    state.pendingSeekMs = segment.startMs
+    return
+  }
+  try {
+    els.audio.currentTime = segment.startMs / 1000
+    void els.audio.play().catch(() => toast('无法播放这一段音频'))
+  } catch {
+    state.pendingSeekMs = segment.startMs
+  }
+}
+
+function stopRetaskPolling() {
+  if (state.retaskPoll) {
+    clearInterval(state.retaskPoll)
+    state.retaskPoll = null
+  }
+}
+
+function focusSegmentAction(segmentId, prefix) {
+  setTimeout(() => {
+    const label = `${prefix}第 ${segmentId} 段`
+    for (const button of document.querySelectorAll('button')) {
+      if (button.getAttribute('aria-label') === label) {
+        button.focus()
+        return
+      }
+    }
+  }, 0)
+}
+
+function setRetaskStatus(ctx, message, isError = false) {
+  ctx.status.textContent = message
+  ctx.status.classList.toggle('error', isError)
+}
+
+function openRetaskPanel(item, segment, job) {
+  if (state.activeRetask) closeRetaskPanel(state.activeRetask, true)
+  const panel = document.createElement('div')
+  panel.className = 'retask-panel'
+  panel.setAttribute('role', 'group')
+  panel.setAttribute('aria-label', `局部重新识别第 ${segment.id} 段`)
+
+  const range = document.createElement('div')
+  range.className = 'retask-range'
+  const startLabel = document.createElement('label')
+  startLabel.textContent = '起点（秒）'
+  const startInput = document.createElement('input')
+  startInput.type = 'text'
+  startInput.inputMode = 'decimal'
+  startInput.id = `retask-start-${segment.id}`
+  startInput.autocomplete = 'off'
+  startInput.value = (segment.startMs / 1000).toFixed(1)
+  startLabel.append(startInput)
+  const endLabel = document.createElement('label')
+  endLabel.textContent = '终点（秒）'
+  const endInput = document.createElement('input')
+  endInput.type = 'text'
+  endInput.inputMode = 'decimal'
+  endInput.id = `retask-end-${segment.id}`
+  endInput.autocomplete = 'off'
+  endInput.value = (segment.endMs / 1000).toFixed(1)
+  endLabel.append(endInput)
+  startInput.setAttribute('aria-label', `第 ${segment.id} 段重转起点（秒）`)
+  endInput.setAttribute('aria-label', `第 ${segment.id} 段重转终点（秒）`)
+
+  const startButton = document.createElement('button')
+  startButton.type = 'button'
+  startButton.className = 'btn btn-small btn-primary'
+  startButton.textContent = '开始重新识别'
+  startButton.setAttribute('aria-label', `开始重新识别第 ${segment.id} 段`)
+  const closeButton = document.createElement('button')
+  closeButton.type = 'button'
+  closeButton.className = 'btn btn-small btn-secondary'
+  closeButton.textContent = '关闭'
+  closeButton.setAttribute('aria-label', `关闭第 ${segment.id} 段重转面板`)
+  range.append(startLabel, endLabel, startButton, closeButton)
+
+  const status = document.createElement('p')
+  status.className = 'retask-status'
+  status.setAttribute('role', 'status')
+  status.setAttribute('aria-live', 'polite')
+  status.textContent = `默认使用本段 ${formatClock(segment.startMs)}–${formatClock(segment.endMs)}；可微调范围后只重转这一句。`
+
+  const compare = document.createElement('div')
+  compare.className = 'retask-compare'
+  compare.hidden = true
+  const originalColumn = document.createElement('div')
+  const originalTitle = document.createElement('h4')
+  originalTitle.textContent = '原句'
+  const originalText = document.createElement('p')
+  originalText.className = 'retask-original'
+  originalText.textContent = segment.text
+  originalColumn.append(originalTitle, originalText)
+  const candidateColumn = document.createElement('div')
+  const candidateTitle = document.createElement('h4')
+  candidateTitle.textContent = '候选'
+  const candidateText = document.createElement('p')
+  candidateText.className = 'retask-candidate'
+  candidateText.textContent = '等待候选文字…'
+  candidateColumn.append(candidateTitle, candidateText)
+  compare.append(originalColumn, candidateColumn)
+
+  const actions = document.createElement('div')
+  actions.className = 'retask-actions'
+  actions.hidden = true
+  const adoptButton = document.createElement('button')
+  adoptButton.type = 'button'
+  adoptButton.className = 'btn btn-small btn-primary'
+  adoptButton.textContent = '采纳候选'
+  adoptButton.setAttribute('aria-label', `采纳第 ${segment.id} 段候选`)
+  const discardButton = document.createElement('button')
+  discardButton.type = 'button'
+  discardButton.className = 'btn btn-small btn-secondary'
+  discardButton.textContent = '放弃候选'
+  discardButton.setAttribute('aria-label', `放弃第 ${segment.id} 段候选`)
+  actions.append(adoptButton, discardButton)
+
+  panel.append(range, status, compare, actions)
+  item.append(panel)
+
+  const ctx = {
+    id: null,
+    segmentId: segment.id,
+    panel,
+    status,
+    compare,
+    originalText,
+    candidateText,
+    actions,
+    adoptButton,
+    startButton,
+    startInput,
+    endInput,
+    closeButton,
+    displayedOriginal: segment.text,
+    retask: null,
+    manualEdit: false,
+    onManualEdit(text) {
+      ctx.manualEdit = true
+      if (!ctx.retask || ctx.retask.status === 'running') {
+        setRetaskStatus(ctx, `原句已在重转期间被手工修改为「${text}」。候选返回后会再次对比，不会自动覆盖。`)
+      }
+    },
+  }
+  state.activeRetask = ctx
+
+  startButton.addEventListener('click', () => beginRetask(ctx, job, segment))
+  closeButton.addEventListener('click', () => closeRetaskPanel(ctx, true))
+  adoptButton.addEventListener('click', () => adoptRetask(ctx))
+  discardButton.addEventListener('click', () => closeRetaskPanel(ctx, true))
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  startInput.focus()
+}
+
+async function beginRetask(ctx, job, segment) {
+  const startSec = Number(ctx.startInput.value)
+  const endSec = Number(ctx.endInput.value)
+  if (!Number.isFinite(startSec) || !Number.isFinite(endSec) || startSec < 0 || endSec <= startSec) {
+    setRetaskStatus(ctx, '请填写有效的起止时间，终点必须晚于起点。', true)
+    return
+  }
+  ctx.startButton.disabled = true
+  ctx.startInput.disabled = true
+  ctx.endInput.disabled = true
+  ctx.compare.hidden = true
+  ctx.actions.hidden = true
+  ctx.closeButton.textContent = '取消重转'
+  ctx.closeButton.setAttribute('aria-label', `取消第 ${segment.id} 段重转`)
+  setRetaskStatus(ctx, `正在截取 ${(endSec - startSec).toFixed(1)} 秒音频并调用本地模型…`)
+  try {
+    const retask = await api(`/api/jobs/${job.id}/segments/${segment.id}/retranscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ startMs: Math.round(startSec * 1000), endMs: Math.round(endSec * 1000) }),
+    })
+    ctx.id = retask.id
+    applyRetask(ctx, retask)
+    stopRetaskPolling()
+    state.retaskPoll = setInterval(() => pollRetask(ctx), 400)
+  } catch (error) {
+    ctx.startButton.disabled = false
+    ctx.startInput.disabled = false
+    ctx.endInput.disabled = false
+    setRetaskStatus(ctx, error.message || '无法开始局部重转', true)
+  }
+}
+
+async function pollRetask(ctx) {
+  if (!ctx.id) return
+  try {
+    const retask = await api(`/api/retasks/${ctx.id}`)
+    applyRetask(ctx, retask)
+    if (retask.status !== 'running') {
+      stopRetaskPolling()
+      ctx.startButton.disabled = false
+      ctx.startInput.disabled = false
+      ctx.endInput.disabled = false
+    }
+  } catch (error) {
+    stopRetaskPolling()
+    ctx.startButton.disabled = false
+    ctx.startInput.disabled = false
+    ctx.endInput.disabled = false
+    setRetaskStatus(ctx, `无法获取单句重转状态：${error.message || '请重试'}`, true)
+  }
+}
+
+function applyRetask(ctx, retask) {
+  ctx.retask = retask
+  const running = retask.status === 'running'
+  ctx.closeButton.textContent = running ? '取消重转' : '关闭'
+  ctx.closeButton.setAttribute('aria-label', running ? `取消第 ${ctx.segmentId} 段重转` : `关闭第 ${ctx.segmentId} 段重转面板`)
+  const inputSeconds = retask.inputDurationMs !== null ? (retask.inputDurationMs / 1000).toFixed(2) : null
+  const processing = retask.processingMs !== null ? `${retask.processingMs} 毫秒` : null
+  if (retask.status === 'running') {
+    setRetaskStatus(
+      ctx,
+      `正在识别第 ${ctx.segmentId} 段（请求 ${((retask.inputEndMs - retask.inputStartMs) / 1000).toFixed(1)} 秒）…`,
+    )
+    return
+  }
+  if (retask.status === 'failed') {
+    ctx.compare.hidden = true
+    ctx.actions.hidden = true
+    ctx.startButton.disabled = false
+    setRetaskStatus(ctx, retask.error || '单句重转失败，请调整范围后重试。', true)
+    return
+  }
+  if (retask.status === 'canceled') {
+    ctx.compare.hidden = true
+    ctx.actions.hidden = true
+    ctx.startButton.disabled = false
+    setRetaskStatus(ctx, '已取消这次单句重转。')
+    return
+  }
+  if (retask.status === 'completed' || retask.status === 'adopted') {
+    ctx.compare.hidden = false
+    ctx.originalText.textContent = ctx.displayedOriginal
+    ctx.candidateText.textContent = retask.candidate || '（空）'
+    const durationText =
+      inputSeconds !== null
+        ? `实际输入 ${inputSeconds} 秒 / 整段 ${((state.job?.durationMs ?? 0) / 1000).toFixed(1)} 秒`
+        : '输入时长未知'
+    const timing = [durationText, processing ? `推理 ${processing}` : null].filter(Boolean).join(' · ')
+    const conflict =
+      retask.currentText !== null && retask.currentText !== retask.originalText
+        ? '原句已被手工修改，已保留修改；首次采纳会再次确认。'
+        : ''
+    if (retask.status === 'adopted') {
+      setRetaskStatus(ctx, `已采纳。${timing}`)
+      ctx.actions.hidden = true
+      return
+    }
+    if (retask.candidateSame) {
+      ctx.actions.hidden = true
+      setRetaskStatus(ctx, `候选与原句相同，无需修改。${timing}`)
+      return
+    }
+    ctx.actions.hidden = false
+    ctx.adoptButton.disabled = !retask.candidate
+    setRetaskStatus(
+      ctx,
+      [conflict || '候选已生成，可以并排对比；点击采纳才会写入修订历史。', timing, retask.adjusted ? '范围已扩展到最短 0.4 秒。' : '']
+        .filter(Boolean)
+        .join(' '),
+    )
+  }
+}
+
+async function adoptRetask(ctx) {
+  if (!ctx.id) return
+  ctx.adoptButton.disabled = true
+  try {
+    const result = await api(`/api/retasks/${ctx.id}/adopt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expectedText: ctx.displayedOriginal }),
+    })
+    state.job = result.job
+    stopRetaskPolling()
+    renderSegments(result.job)
+    toast(result.message)
+    focusSegmentAction(ctx.segmentId, '重新识别')
+  } catch (error) {
+    const payload = error.payload
+    if (payload && typeof payload.currentText === 'string' && typeof payload.candidate === 'string') {
+      ctx.displayedOriginal = payload.currentText
+      ctx.originalText.textContent = payload.currentText
+      ctx.candidateText.textContent = payload.candidate
+      ctx.compare.hidden = false
+      ctx.actions.hidden = false
+      setRetaskStatus(ctx, '原句已被修改，已保留手工修改。请对比后再次点击采纳。')
+      toast('检测到手工修改，未覆盖原句')
+    } else {
+      setRetaskStatus(ctx, error.message || '采纳失败', true)
+    }
+    ctx.adoptButton.disabled = false
+  }
+}
+
+function closeRetaskPanel(ctx, cancelRunning) {
+  if (!ctx) return
+  if (cancelRunning && ctx.retask && ctx.retask.status === 'running' && ctx.id) {
+    setRetaskStatus(ctx, '正在取消单句重转…')
+    ctx.closeButton.disabled = true
+    void api(`/api/retasks/${ctx.id}/cancel`, { method: 'POST' })
+      .then((retask) => {
+        applyRetask(ctx, retask)
+        ctx.closeButton.disabled = false
+        stopRetaskPolling()
+      })
+      .catch((error) => {
+        ctx.closeButton.disabled = false
+        setRetaskStatus(ctx, error.message || '取消失败', true)
+      })
+    return
+  }
+  if (state.activeRetask === ctx) {
+    stopRetaskPolling()
+    state.activeRetask = null
+  }
+  ctx.panel.remove()
+}
+
+async function undoSegment(job, segment) {
+  try {
+    const updated = await api(`/api/jobs/${job.id}/segments/${segment.id}/undo`, { method: 'POST' })
+    state.job = updated
+    renderSegments(updated)
+    toast('已撤销这一段的最近一次修改')
+    focusSegmentAction(segment.id, '重新识别')
+  } catch (error) {
+    toast(error.message || '撤销失败')
+  }
+}
+
 function applyPendingSeek() {
   if (state.pendingSeekMs === null) return
   try {
@@ -521,9 +932,11 @@ function applyPendingSeek() {
     // Ignore.
   }
   state.pendingSeekMs = null
+  if (state.auditionEndMs !== null) void els.audio.play().catch(() => undefined)
 }
 
 async function togglePlay() {
+  state.auditionEndMs = null
   if (!els.audio.getAttribute('src')) return
   if (els.audio.paused) {
     try {
@@ -661,25 +1074,8 @@ function toggleQc() {
   if (!els.qcPanel.hidden) els.qcPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
 }
 
-function parseGlossary() {
-  const lines = els.glossaryInput.value.split(/\r?\n/)
-  const pairs = []
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (!trimmed) continue
-    const match = /^(.+?)\s*(?:=>|->|→|=)\s*(.+)$/.exec(trimmed)
-    if (!match) continue
-    const from = match[1].trim()
-    const to = match[2].trim()
-    if (!from || !to || from === to) continue
-    pairs.push({ from, to })
-    if (pairs.length >= 50) break
-  }
-  return pairs
-}
-
 function previewGlossary() {
-  const pairs = parseGlossary()
+  const pairs = parseGlossaryText(els.glossaryInput.value)
   state.glossaryPairs = pairs
   els.glossaryPreviewList.textContent = ''
   if (!pairs.length) {
@@ -691,7 +1087,7 @@ function previewGlossary() {
   for (const pair of pairs) {
     let count = 0
     for (const segment of state.job?.segments ?? []) {
-      count += countOccurrences(segment.text, pair.from)
+      count += countTermOccurrences(segment.text, pair.from)
     }
     total += count
     const row = document.createElement('div')
@@ -701,7 +1097,7 @@ function previewGlossary() {
   }
   const summary = document.createElement('p')
   summary.className = 'panel-hint'
-  summary.textContent = `共找到 ${total} 处可替换内容。`
+  summary.textContent = `共找到 ${total} 处可替换内容。英文与型号按整词边界匹配，不会替换更长的相似型号。`
   els.glossaryPreviewList.prepend(summary)
   els.glossaryApply.disabled = total === 0
 }
@@ -710,8 +1106,7 @@ async function applyGlossary() {
   if (!state.job || !state.glossaryPairs.length) return
   const texts = {}
   for (const segment of state.job.segments) {
-    let next = segment.text
-    for (const pair of state.glossaryPairs) next = next.split(pair.from).join(pair.to)
+    const next = applyGlossaryToText(segment.text, state.glossaryPairs)
     if (next !== segment.text) texts[segment.id] = next
   }
   if (!Object.keys(texts).length) {
@@ -736,73 +1131,57 @@ async function applyGlossary() {
   }
 }
 
-function countOccurrences(text, needle) {
-  if (!needle) return 0
-  let count = 0
-  let index = text.indexOf(needle)
-  while (index !== -1) {
-    count += 1
-    index = text.indexOf(needle, index + needle.length)
-  }
-  return count
-}
-
-function runQc() {
-  const segments = state.job?.segments ?? []
+function readQcSettings() {
   const maxDuration = Number(els.qcMaxDuration.value) || 8
   const minGap = Number(els.qcMinGap.value) || 0
   const maxCps = Number(els.qcMaxCps.value) || 9
   saveQcSettings(maxDuration, minGap, maxCps)
-  els.qcResults.textContent = ''
-  if (!segments.length) {
-    els.qcResults.textContent = '还没有可检查的字幕。'
-    return
-  }
-  const issues = []
-  segments.forEach((segment, index) => {
-    const duration = Math.max(0.001, (segment.endMs - segment.startMs) / 1000)
-    if (duration > maxDuration) {
-      issues.push({
-        ms: segment.startMs,
-        text: `第 ${segment.id} 段时长 ${duration.toFixed(1)} 秒，超过 ${maxDuration} 秒`,
-      })
-    }
-    const characters = segment.text.replace(/\s/g, '').length
-    const cps = characters / duration
-    if (cps > maxCps) {
-      issues.push({
-        ms: segment.startMs,
-        text: `第 ${segment.id} 段阅读速度 ${cps.toFixed(1)} 字/秒，超过 ${maxCps} 字/秒`,
-      })
-    }
-    const next = segments[index + 1]
-    if (next) {
-      const gap = next.startMs - segment.endMs
-      if (gap < minGap) {
-        issues.push({
-          ms: segment.startMs,
-          text:
-            gap < 0
-              ? `第 ${segment.id} 段与第 ${next.id} 段时间重叠 ${Math.abs(gap)} 毫秒`
-              : `第 ${segment.id} 段与第 ${next.id} 段间隔 ${gap} 毫秒，小于 ${minGap} 毫秒`,
-        })
-      }
-    }
-  })
+  return { maxDuration, minGap, maxCps }
+}
+
+function renderQcIssues(container, issues, seekable) {
+  container.textContent = ''
   if (!issues.length) {
     const ok = document.createElement('p')
     ok.className = 'panel-row ok'
     ok.textContent = '检查通过：没有重叠、超长或阅读速度过快的问题。'
-    els.qcResults.append(ok)
+    container.append(ok)
     return
   }
   for (const issue of issues) {
-    const row = document.createElement('button')
-    row.type = 'button'
-    row.className = 'panel-row issue'
+    const row = document.createElement(seekable ? 'button' : 'div')
+    if (seekable) row.type = 'button'
+    row.className = `panel-row issue ${issue.kind === 'overlap' ? 'overlap' : ''}`
     row.textContent = issue.text
-    row.addEventListener('click', () => seekTo(issue.ms))
-    els.qcResults.append(row)
+    if (seekable) row.addEventListener('click', () => seekTo(issue.ms))
+    container.append(row)
+  }
+}
+
+function runQc() {
+  const segments = state.job?.segments ?? []
+  const settings = readQcSettings()
+  if (!segments.length) {
+    els.qcResults.textContent = '还没有可检查的字幕。'
+    return
+  }
+  const issues = findQcIssues(segments, settings)
+  renderQcIssues(els.qcResults, issues, true)
+}
+
+function loadQcSample() {
+  els.qcSrtInput.value = QC_SAMPLE_SRT
+  els.qcSrtResults.textContent = '已载入含已知重叠的示例，点「检查这段 SRT」查看结果。'
+}
+
+function runSrtQc() {
+  const settings = readQcSettings()
+  try {
+    const cues = parseSrt(els.qcSrtInput.value)
+    const issues = findQcIssues(cues, settings, '条')
+    renderQcIssues(els.qcSrtResults, issues, false)
+  } catch (error) {
+    els.qcSrtResults.textContent = error.message || 'SRT 解析失败。'
   }
 }
 
@@ -824,16 +1203,18 @@ async function loadHistory(query) {
       title.textContent = item.fileName
       const meta = document.createElement('span')
       meta.className = 'history-meta'
-      meta.textContent = [
+      const metaBits = [
         item.language === 'zh' ? '中文' : 'English',
         new Date(item.createdAt).toLocaleString(),
         `${item.segmentCount} 段`,
-      ].join(' · ')
+      ]
+      if (typeof item.matchMs === 'number') metaBits.push(`匹配 ${formatClock(item.matchMs)}`)
+      meta.textContent = metaBits.join(' · ')
       const preview = document.createElement('span')
       preview.className = 'history-preview'
       preview.textContent = item.textPreview || '（无文字）'
       button.append(title, meta, preview)
-      button.addEventListener('click', () => openHistory(item.id))
+      button.addEventListener('click', () => openHistory(item.id, item.matchMs))
       li.append(button)
       els.historyList.append(li)
     }
@@ -843,7 +1224,7 @@ async function loadHistory(query) {
   }
 }
 
-async function openHistory(id) {
+async function openHistory(id, matchMs = null) {
   try {
     const job = await api(`/api/jobs/${id}`)
     if (job.status !== 'completed') {
@@ -855,6 +1236,7 @@ async function openHistory(id) {
     els.glossaryPanel.hidden = true
     els.qcPanel.hidden = true
     renderResult(job)
+    if (typeof matchMs === 'number') setTimeout(() => seekTo(matchMs), 60)
   } catch (error) {
     toast(error.message || '无法打开这条记录')
   }
@@ -863,13 +1245,15 @@ async function openHistory(id) {
 function restoreSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem('whispercpp.qc') || '{}')
-    if (saved.maxDuration) els.qcMaxDuration.value = saved.maxDuration
-    if (saved.minGap !== undefined) els.qcMinGap.value = saved.minGap
-    if (saved.maxCps) els.qcMaxCps.value = saved.maxCps
+    els.qcMaxDuration.value = String(saved.maxDuration ?? 8)
+    els.qcMinGap.value = String(saved.minGap ?? 40)
+    els.qcMaxCps.value = String(saved.maxCps ?? 9)
     const glossary = localStorage.getItem('whispercpp.glossary')
     if (glossary) els.glossaryInput.value = glossary
   } catch {
-    // Settings are optional.
+    els.qcMaxDuration.value = '8'
+    els.qcMinGap.value = '40'
+    els.qcMaxCps.value = '9'
   }
   els.glossaryInput.addEventListener('input', () => {
     try {
@@ -894,7 +1278,9 @@ async function api(path, options = {}) {
   const payload = type.includes('application/json') ? await response.json() : await response.text()
   if (!response.ok) {
     const message = payload && typeof payload === 'object' ? payload.error : payload
-    throw new Error(message || `请求失败（${response.status}）`)
+    const error = new Error(message || `请求失败（${response.status}）`)
+    error.payload = payload
+    throw error
   }
   return payload
 }
