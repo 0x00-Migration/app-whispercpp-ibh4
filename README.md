@@ -191,9 +191,9 @@ bash scripts/wsl-runtime-deps.sh
   - 运行时界面显示：英文 1.5 秒、1.6 秒（不同一次运行）。
 - 包大小：231,803,238 字节（约 222 MiB），其中模型约 141 MiB、ffmpeg 约 65 MiB、中文字体约 11 MiB。
 - 运行依赖：x86_64 Linux，CPU 支持 AVX2（2013 年后主流桌面 CPU）；不需要 NVIDIA 驱动或 CUDA。
-- GitHub Actions：见提交号下列表（推送后补充）。
-- 提交号：推送后补充。
-- CI 链接：推送后补充。
+- GitHub Actions：功能提交 `228f2def4d52105b8838464e8a9322f89f4c9e4b` 的 “Check and build” 全部步骤成功（安装依赖、准备随包资源、单元测试、`acdev check --platform linux`、`acdev build`、上传产物）；产物 `package-228f2de...` 压缩后 169,798,640 字节。
+- CI 链接：https://github.com/0x00-Migration/app-whispercpp-ibh4/actions/runs/46681504159
+- 最终提交号：以仓库 `main` 分支 HEAD 为准；代码与资源准备逻辑见上条功能提交。
 
 CI 通过只代表模板检查和构建成功，不代表官方环境验收通过。
 
