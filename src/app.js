@@ -11,6 +11,7 @@ const $ = (selector) => document.querySelector(selector)
 
 const state = {
   file: null,
+  importedAudio: null,
   job: null,
   pollTimer: null,
   pollFailures: 0,
@@ -34,6 +35,8 @@ const els = {
   fileName: $('#file-name'),
   fileSize: $('#file-size'),
   clearFile: $('#clear-file'),
+  audioPath: $('#audio-path'),
+  importPath: $('#import-path'),
   startButton: $('#start-button'),
   progressCard: $('#progress-card'),
   statusPill: $('#status-pill'),
@@ -107,6 +110,7 @@ function bindEvents() {
     if (file) selectFile(file)
   })
   els.clearFile.addEventListener('click', clearFile)
+  els.importPath.addEventListener('click', importByPath)
   els.startButton.addEventListener('click', startTranscription)
   els.cancelButton.addEventListener('click', cancelJob)
 
@@ -198,6 +202,7 @@ function selectFile(file) {
     return
   }
   state.file = file
+  state.importedAudio = null
   els.fileName.textContent = file.name
   els.fileSize.textContent = formatBytes(file.size)
   els.fileChip.hidden = false
@@ -206,9 +211,43 @@ function selectFile(file) {
 
 function clearFile() {
   state.file = null
+  state.importedAudio = null
   els.fileInput.value = ''
+  els.audioPath.value = ''
   els.fileChip.hidden = true
   updateStartState()
+}
+
+// 总管 AI 通过路径导入：Dopame OS 的原生文件选择框不在语义树里，按名称操作不到。
+async function importByPath() {
+  const path = els.audioPath.value.trim()
+  if (!path) {
+    toast('请输入音频文件的绝对路径')
+    return
+  }
+  els.importPath.disabled = true
+  els.importPath.textContent = '正在导入'
+  try {
+    const imported = await api('/api/actions/import_audio_path', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path }),
+    })
+    if (!imported.audioId) throw new Error('导入音频失败。')
+    state.file = null
+    state.importedAudio = imported
+    els.fileInput.value = ''
+    els.fileName.textContent = imported.fileName || path.split(/[\\/]/).pop() || path
+    els.fileSize.textContent = imported.size ? formatBytes(imported.size) : ''
+    els.fileChip.hidden = false
+    updateStartState()
+    toast(`已导入 ${els.fileName.textContent}`)
+  } catch (error) {
+    toast(error.message || '无法导入这个路径')
+  } finally {
+    els.importPath.disabled = false
+    els.importPath.textContent = '按路径导入'
+  }
 }
 
 async function fileFromDrop(event) {
@@ -233,7 +272,8 @@ async function fileFromDrop(event) {
 function updateStartState() {
   const busy = state.job && !TERMINAL.has(state.job.status)
   const ready = state.engineReady
-  els.startButton.disabled = !state.file || Boolean(busy) || !ready
+  const hasAudio = Boolean(state.file || state.importedAudio)
+  els.startButton.disabled = !hasAudio || Boolean(busy) || !ready
   if (!ready) els.startButton.textContent = '引擎不可用'
   else if (!busy) els.startButton.textContent = '开始转写'
 }
@@ -244,7 +284,7 @@ function selectedLanguage() {
 }
 
 async function startTranscription() {
-  if (!state.file) {
+  if (!state.file && !state.importedAudio) {
     toast('请先选择音频文件')
     return
   }
@@ -254,14 +294,20 @@ async function startTranscription() {
   state.job = null
   els.jobError.hidden = true
   try {
-    const form = new FormData()
-    form.append('file', state.file, state.file.name)
-    const imported = await api('/api/actions/import_audio', { method: 'POST', body: form })
-    if (!imported.audioId) throw new Error('导入音频失败。')
+    let audioId
+    if (state.file) {
+      const form = new FormData()
+      form.append('file', state.file, state.file.name)
+      const imported = await api('/api/actions/import_audio', { method: 'POST', body: form })
+      if (!imported.audioId) throw new Error('导入音频失败。')
+      audioId = imported.audioId
+    } else {
+      audioId = state.importedAudio.audioId
+    }
     const job = await api('/api/actions/start_transcription', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ audioId: imported.audioId, language: selectedLanguage() }),
+      body: JSON.stringify({ audioId, language: selectedLanguage() }),
     })
     state.job = job
     els.progressCard.hidden = false
@@ -1015,47 +1061,14 @@ async function copyText(text, message) {
 async function exportSrt() {
   if (!state.job) return
   try {
-    const response = await fetch(`/api/jobs/${state.job.id}/srt`)
-    if (!response.ok) {
-      const body = await response.json().catch(() => ({}))
-      throw new Error(body.error || '无法生成 SRT')
-    }
-    const text = await response.text()
-    const name = `${state.job.fileName.replace(/\.[^./\\]+$/, '')}.srt`
-    let savedWithPicker = false
-    if (window.showSaveFilePicker) {
-      let handle = null
-      try {
-        handle = await window.showSaveFilePicker({
-          suggestedName: name,
-          types: [{ description: 'SRT 字幕', accept: { 'text/plain': ['.srt'] } }],
-        })
-      } catch (error) {
-        if (error && error.name === 'AbortError') {
-          toast('已取消导出')
-          return
-        }
-        handle = null
-      }
-      if (handle) {
-        const writable = await handle.createWritable()
-        await writable.write(text)
-        await writable.close()
-        savedWithPicker = true
-        toast(`已导出 ${name}`)
-      }
-    }
-    if (savedWithPicker) return
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = name
-    document.body.append(link)
-    link.click()
-    link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    toast(`已导出 ${name}`)
+    // 由本地后端直接落盘：Dopame OS 窗口既不处理浏览器下载，也不便操作原生保存框。
+    // 默认写到 ~/Downloads/<音频名>.srt，toast 会显示完整路径。
+    const saved = await api('/api/actions/export_srt_path', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jobId: state.job.id }),
+    })
+    toast(`已导出到 ${saved.path}`)
   } catch (error) {
     toast(error.message || '导出失败')
   }

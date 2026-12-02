@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url'
-import { dirname, extname, join } from 'node:path'
+import { dirname, extname, join, basename } from 'node:path'
 import { homedir } from 'node:os'
 import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { HttpError, JobManager, type Language } from './server/jobs.ts'
 import { buildSrt, contentDispositionSrt } from './server/srt.ts'
 
@@ -93,6 +93,44 @@ async function importAudio(request: Request) {
   return json(result)
 }
 
+// 总管 AI 调用：按本机绝对路径导入，避免依赖文件选择对话框。
+async function importAudioPath(request: Request) {
+  const body = await bodyJson(request)
+  const filePath = stringField(body.path, 'path')
+  let data: Buffer
+  try {
+    data = await readFile(filePath)
+  } catch {
+    throw new HttpError(400, `找不到文件：${filePath}`)
+  }
+  if (!data.byteLength) throw new HttpError(400, '文件为空。')
+  const result = await (await manager()).importAudio(basename(filePath), new Uint8Array(data))
+  return json(result)
+}
+
+// 导出 SRT：给了 path 就写到那里，没给就写到 ~/Downloads/<音频名>.srt。
+// Dopame OS 窗口不处理浏览器下载，也不便操作原生保存对话框，所以由后端直接落盘。
+async function exportSrtToPath(request: Request) {
+  const body = await bodyJson(request)
+  const job = await (await manager()).getOrLoad(stringField(body.jobId, 'jobId'))
+  if (job.status !== 'completed') throw new HttpError(409, '转写还没有完成。')
+  const fallback = join(
+    homedir(),
+    'Downloads',
+    `${basename(job.fileName).replace(/\.[^./\\]+$/, '')}.srt`,
+  )
+  const target =
+    typeof body.path === 'string' && body.path.trim() ? body.path.trim() : fallback
+  const srt = buildSrt(job.segments)
+  try {
+    await mkdir(dirname(target), { recursive: true })
+    await writeFile(target, srt, 'utf8')
+  } catch {
+    throw new HttpError(400, `无法写入：${target}`)
+  }
+  return json({ path: target, bytes: Buffer.byteLength(srt, 'utf8') })
+}
+
 function audioType(fileName: string): string {
   switch (extname(fileName).toLowerCase()) {
     case '.wav':
@@ -155,6 +193,12 @@ export default {
       }
       if (path === '/api/actions/import_audio' && method === 'POST') {
         return await importAudio(request)
+      }
+      if (path === '/api/actions/import_audio_path' && method === 'POST') {
+        return await importAudioPath(request)
+      }
+      if (path === '/api/actions/export_srt_path' && method === 'POST') {
+        return await exportSrtToPath(request)
       }
       if (path === '/api/actions/start_transcription' && method === 'POST') {
         const body = await bodyJson(request)

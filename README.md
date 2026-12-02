@@ -70,9 +70,11 @@ samples/                可再分发的合成测试音频（Windows SAPI 生成�
 | --- | --- | --- |
 | GET | `/api/health` | 引擎文件是否齐全 |
 | POST | `/api/actions/import_audio` | 表单字段 `file`，返回 `audioId`、文件名、大小 |
+| POST | `/api/actions/import_audio_path` | JSON `{path}`，按本机绝对路径导入，返回 `audioId` |
 | POST | `/api/actions/start_transcription` | JSON `{audioId, language}`，返回任务 |
 | GET | `/api/actions/get_transcript?jobId=` | 返回状态、进度、分段、时间戳、事件与修改历史 |
 | GET | `/api/actions/export_srt?jobId=` | 返回 UTF-8 SRT 附件 |
+| POST | `/api/actions/export_srt_path` | JSON `{jobId, path}`，把 SRT 写到指定路径；不传 `path` 时写到 `~/Downloads/<音频名>.srt` |
 | POST | `/api/actions/cancel` | JSON `{jobId}` |
 | GET | `/api/jobs/:id` | 轮询任务状态（含事件） |
 | GET | `/api/jobs/:id/events` | 该任务带时间戳的后端事件 |
@@ -200,12 +202,12 @@ bash scripts/wsl-runtime-deps.sh
 
 ## 10. 评审短流程
 
-1. 打开应用，选择 `samples/en3.m4a`，语言选 English，点「开始转写」。
+1. 打开应用，选择 `samples/en3.m4a`，语言选 English，点「开始转写」。也可以把绝对路径填到「音频文件路径」后点「按路径导入」，总管 AI 用这条路径操作，不依赖原生文件选择框。
 2. 等待 4 段结果出现；点第 2 段「试听」，确认只播放该句。
 3. 点第 2 段「重转」，保持默认范围（3.1–6.8 秒），点「开始重新识别」。
 4. 查看并排原文/候选和「实际输入 3.7 秒 / 整段 13.5 秒」，点「采纳候选」。
 5. 展开该段修改历史，点「撤销最近修改」；关闭并重开应用，历史中仍是撤销后的文字。
-6. 点「导出 SRT」，用播放器或 `ffprobe` 打开；再点「复制全文」核对剪贴板。
+6. 点「导出 SRT」，提示会给出完整路径（默认 `~/Downloads/<音频名>.srt`）；用播放器或 `ffprobe` 打开该文件；再点「复制全文」核对剪贴板。
 
 术语表与质检的反例按第 9 节表格操作。
 
@@ -213,38 +215,60 @@ bash scripts/wsl-runtime-deps.sh
 
 ### 可操作
 
-- 语义名称唯一：`选择音频文件`、`中文 普通话录音`、`English 英语录音`、`开始转写`、`取消转写`、`复制全文`、`导出 SRT`、`播放音频`、`播放进度`；每段的 `试听第 N 段`、`重新识别第 N 段`、`复制第 N 段文字`、`编辑第 N 段文字`、`撤销第 N 段最近修改` 也唯一。
+- 语义名称唯一：`选择音频文件`、`音频文件路径`、`按路径导入`、`中文 普通话录音`、`English 英语录音`、`开始转写`、`取消转写`、`复制全文`、`导出 SRT`、`播放音频`、`播放进度`；每段的 `试听第 N 段`、`重新识别第 N 段`、`复制第 N 段文字`、`编辑第 N 段文字`、`撤销第 N 段最近修改` 也唯一。
 - 进度条 `role="progressbar"`：有百分比时写 `aria-valuenow`，无精确百分比时写 `aria-valuetext`（阶段名）；状态胶囊 `role="status"` 实时播报；错误和取消用 `role="alert"`。
 - 转写完成后焦点落在「转写结果」标题；采纳/撤销后焦点回到该段「重新识别」按钮。
-- 系统文件选择取消：页面保持未选择状态；保存对话框取消：显示「已取消导出」，不产生文件也不崩溃。
+- Dopame OS 窗口不处理浏览器下载，原生保存框也不在语义树里：因此「导出 SRT」由本地后端直接落盘到 `~/Downloads/<音频名>.srt`，toast 显示完整路径；「按路径导入」同理，用文本框代替原生文件选择框。
+- 系统文件选择取消：页面保持未选择状态；按路径导入失败只提示错误，不影响已有状态。
 - 每个 E2E 用例都从全新的临时 HOME 和数据目录开始，并重新选择新音频，不复用上一次任务状态。
 - E2E 覆盖纯键盘流程：Tab/焦点到「选择音频文件」→ Enter 打开选择器 → 空格选 English → Enter 开始 → Enter 复制。
 
-**真正 Dopame 总管实测：未完成。** 本机没有可用的 Dopame 桌面/总管会话，`acdev vm` 也没有现成镜像；本轮用 acdev 运行时的语义定位与键盘自动化作为证据，不能写成自然语言总管已验收。
+### 可调用（actions，声明已就绪，待新版 acdev 启用）
 
-### 可调用 / actions 工具链结论（2026-12-02）
+按 Star Hunter 选手指南的 actions 规范，已在 `actions.config.json` 准备 7 个
+MCP 形状的函数，处理器在 `src/actions.js` 里通过 `acde:actions` 注册
+（0.1.3 没有该模块时静默跳过，不影响页面和原有接口）：
 
-实测 acdev 0.1.3：
+| 函数 | 用途 |
+| --- | --- |
+| `import_audio` | 按绝对路径导入音频，返回 `audioId` |
+| `start_transcription` | 对已导入音频开始转写（`language`: `en`/`zh`） |
+| `transcribe_audio` | 一步完成导入 + 开始 + 等待完成，经 `call.progress` 报告进度 |
+| `get_transcript` | 读取状态、进度、带时间戳的分段与事件 |
+| `export_srt` | 把 SRT 写到指定绝对路径，返回路径与字节数 |
+| `cancel_transcription` | 取消任务并清理临时文件 |
+| `search_history` | 按文件名或字幕内容检索历史，返回 `matchMs` |
 
-- `https://pkgs.dopame.ai/acdev/latest.json` 返回 `0.1.3`（tag `v0.1.3`，commit `0b5675208ed53cd335073c0289fe40e271d8880e`），即当前公开最新版。
-- `acdev --help` 没有 `call` 命令。
-- 项目自带 `acde.config.schema.json` 没有 `actions` 字段且 `additionalProperties: false`，写入会导致 `acdev check` 失败。
-- `@acde/api` 0.1.3 的 `app.d.ts` / 模块声明没有 `acde:actions` 导出。
-- 公开网络检索没有找到 Dopame actions / `acdev call` 的公告或文档。
+后端的按路径导入/导出接口已加入并通过实测：
 
-因此保持可构建配置，不声明 actions；后端继续保留真实 HTTP 处理函数作为共用实现：
+```
+== import_audio_path ==
+audioId=6cf2d8f9-2253-448f-866d-b0379d5ad50f
+== start_transcription ==
+jobId=3713e627-89bc-42e2-ab12-ce78712bb95c
+== wait for completion ==
+segments=4
+== export_srt (path) ==
+SRT ok, cues=4
+ACTIONS_API_PASS
+```
 
-- `POST /api/actions/import_audio`
-- `POST /api/actions/start_transcription`
-- `GET /api/actions/get_transcript?jobId=`
-- `GET /api/actions/export_srt?jobId=`
-- `POST /api/actions/cancel`
+（`scripts/test-actions-api.sh`，同一安装包、空数据目录。）
 
-处理函数测试通过（单元测试 + 打包后端脚本）；**正式 `acdev call` 通路未验证**，不能把 HTTP 测试列为正式调用通过。
+0.1.3 的配置 schema 仍无 `actions` 字段（`additionalProperties: false`），
+所以声明单独保存。新版 acdev 发布后执行：
+
+```bash
+python3 scripts/enable-actions.py   # 合并声明并跑 acdev check，失败自动回滚
+acdev action whispercpp transcribe_audio '{"path":"/home/user/en3.m4a","language":"en"}'
+```
+
+**正式 `acdev action` 通路的实测仍待新版 acdev 发布**；当前证据是
+真实打包后端上的同源 HTTP 处理函数与处理器代码，不能写成官方调用已验收。
 
 ## 12. 测试与实测数据
 
-- 单元测试：`bun test`，19 项通过（6+1 项 HTTP API、5 项 SRT、7 项术语/质检纯函数）。
+- 单元测试：`bun test`，22 项通过（HTTP API、SRT、术语/质检纯函数与新增路径导入/导出）。
 - Dopame 运行时 E2E：`acdev test e2e/transcribe.e2e.ts`，7 项通过，93.95 秒：
   1. 英文：文件选择取消、转写、唯一名称、焦点、复制、保存取消、导出 SRT。
   2. 中文：简体中文而非翻译。
@@ -254,6 +278,8 @@ bash scripts/wsl-runtime-deps.sh
   6. 局部重转：默认范围、失败提示、候选、采纳、复制、SRT、历史、候选相同、撤销、重开、取消、手工修改冲突。
   7. 术语表反例、重叠 SRT、两份录音的历史检索与播放跳转。
 - 打包后端脚本：`test-packaged-backend.sh`、`test-long-cancel.sh`、`test-segment-retask.sh` 全部通过。
+- 总管 actions 后端：`test-actions-api.sh` 通过（按路径导入、转写、分段、SRT 写入路径、历史检索）。
+- Dopame OS 7.3.5 实机（acdev VM，2026-12-02）：安装新包后启动应用，语义树读到 `音频文件路径`、`按路径导入`、`English 英语录音`、`开始转写`、`导出 SRT`、`复制带时间戳` 等唯一名称；用路径 `/home/tester/en3.m4a` 导入并转写，2.0 秒完成 4 段；`复制带时间戳` 后从剪贴板读回 4 行时间戳文本；`导出 SRT` 落盘 `/home/tester/Downloads/en3.srt`（339 字节、4 条字幕），toast 显示完整路径；控制台无未捕获错误。
 - 断网验证：`unshare -n bash scripts/test-segment-retask.sh` 通过，局部重转在无网络命名空间内完成。
 - 包大小：231,834,914 字节（约 221 MiB；`du` 块占用 222M）。
 - 运行依赖：x86_64 Linux，CPU 支持 AVX2；不需要 NVIDIA 驱动或 CUDA。
@@ -266,9 +292,9 @@ CI 通过只代表模板检查和构建成功，不代表官方环境验收通�
 
 ## 13. 已知限制与需要官方环境确认的事项
 
-- 只在 WSL2 Ubuntu 22.04 / 24.04 上构建和测试，尚未在真实 Dopame OS 机器上运行；GPU 驱动与 Vulkan 表现需官方环境确认。
-- 本机没有真正的 Dopame 总管；自然语言总管实测仍待完成。现有证据是 acdev 运行时的语义/键盘自动化。
-- `acdev call` / actions 在 0.1.3 不可用，正式动作通路仍需支持该功能的官方版本确认。
+- 已在 acdev VM 的 Dopame OS 7.3.5 上安装、启动并完成英文转写/复制/导出；评测用的干净系统与实体机仍需官方确认。
+- 本机没有真正的 Dopame 总管；自然语言总管实测仍待完成。现有证据是 acdev 运行时的语义/键盘自动化与工作台同源接口。
+- actions 声明与处理器已就绪；0.1.3 没有 `acde:actions` 与 `actions` 配置字段，需新版 acdev 发布后运行 `scripts/enable-actions.py` 并用 `acdev action` 复验。
 - 无头运行环境没有声音输出设备：播放器控件、进度、分段跳转和 `currentTime` 已通过 E2E，实际扬声器出声未验证。
 - 窗口标题栏由运行时绘制，需要系统装有中文字体；页面正文和字幕自带 Noto Sans SC。
 - ffmpeg 4.1 是 2018 年静态构建，极新的编码格式可能不支持。
