@@ -284,8 +284,8 @@ acdev action whispercpp transcribe_audio '{"path":"/home/user/en3.m4a","language
 - 包大小：231,834,914 字节（约 221 MiB；`du` 块占用 222M）。
 - 运行依赖：x86_64 Linux，CPU 支持 AVX2；不需要 NVIDIA 驱动或 CUDA。
 - 全新克隆构建：通过，资源 SHA-256 一致。
-- GitHub Actions：功能提交 `bb0f51b92b652181a0d1020a4868b1a00d6fa23e` 的 “Check and build” 全部步骤成功（安装 acdev、准备资源、19 项单测、`acdev check --platform linux`、`acdev build`、上传产物）；产物 `package-bb0f51b...` 压缩后 169,806,088 字节。
-- CI 链接：https://github.com/0x00-Migration/app-whispercpp-ibh4/actions/runs/46695517937
+- GitHub Actions：功能提交 `2572a3f` 的 “Check and build” 全部步骤成功（安装 acdev、准备资源、22 项单测、`acdev check --platform linux`、`acdev build`、上传产物）；产物 `package-2572a3f...` 压缩后约 169.8 MB。
+- CI 链接：https://github.com/0x00-Migration/app-whispercpp-ibh4/actions/runs/46867732098
 - 最终提交号：以仓库 `main` 分支 HEAD 为准；README 结果回填会再触发一次仅文档变更的 CI。
 
 CI 通过只代表模板检查和构建成功，不代表官方环境验收通过。
