@@ -2,5 +2,7 @@
 # the hash is identical on Windows, WSL and CI checkouts.
 benchmark/manifest.json text eol=lf
 benchmark/manifest.sha256 text eol=lf
+benchmark/holdout_manifest.json text eol=lf
+benchmark/holdout_manifest.sha256 text eol=lf
 scripts/benchmark/*.py text eol=lf
 scripts/benchmark/*.sh text eol=lf

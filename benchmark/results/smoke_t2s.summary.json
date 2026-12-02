@@ -1,0 +1,86 @@
+{
+  "zh": {
+    "samples": 1,
+    "ref_units": 20,
+    "substitutions": 4,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": 4,
+    "wer_cer": 0.2,
+    "audio_seconds": 7.14,
+    "wall_seconds": 1.6424,
+    "rtf": 0.23002801120448182,
+    "backend_seconds": 1.533,
+    "backend_rtf": 0.21470588235294116,
+    "median_latency": 1.6424,
+    "p95_latency": 1.6424,
+    "failures": 0,
+    "empty_outputs": 0,
+    "raw_cer": 0.45
+  },
+  "all": {
+    "samples": 1,
+    "ref_units": 20,
+    "substitutions": 4,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": 4,
+    "wer_cer": 0.2,
+    "audio_seconds": 7.14,
+    "wall_seconds": 1.6424,
+    "rtf": 0.23002801120448182,
+    "backend_seconds": 1.533,
+    "backend_rtf": 0.21470588235294116,
+    "median_latency": 1.6424,
+    "p95_latency": 1.6424,
+    "failures": 0,
+    "empty_outputs": 0,
+    "raw_cer": 0.45
+  },
+  "cold": {
+    "samples": 1,
+    "ref_units": 20,
+    "substitutions": 4,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": 4,
+    "wer_cer": 0.2,
+    "audio_seconds": 7.14,
+    "wall_seconds": 1.6424,
+    "rtf": 0.23002801120448182,
+    "backend_seconds": 1.533,
+    "backend_rtf": 0.21470588235294116,
+    "median_latency": 1.6424,
+    "p95_latency": 1.6424,
+    "failures": 0,
+    "empty_outputs": 0,
+    "raw_cer": 0.45
+  },
+  "srt_checks": {
+    "checked": 1,
+    "mismatches": 0,
+    "by_language": {
+      "zh": 1
+    }
+  },
+  "config": {
+    "name": "smoke_t2s",
+    "threads": null,
+    "beam": null,
+    "best": null,
+    "no_fallback": false,
+    "max_context": null,
+    "carry_prompt": false,
+    "zh_prompt": null,
+    "health_decode": {
+      "threads": 8,
+      "beamSize": 5,
+      "bestOf": 5,
+      "noFallback": false,
+      "maxContext": 0,
+      "carryPrompt": false,
+      "source": "default"
+    },
+    "manifest_sha256": "9fcc4974ca8bae78dc2abb39364328c5719b40815d5c21976eafcbb571373c41"
+  }
+}

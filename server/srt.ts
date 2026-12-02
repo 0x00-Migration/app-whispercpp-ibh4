@@ -3,6 +3,7 @@ export interface Segment {
   startMs: number
   endMs: number
   text: string
+  rawText?: string
   revisions?: { text: string; at: string }[]
 }
 

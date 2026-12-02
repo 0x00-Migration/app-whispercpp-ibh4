@@ -1,0 +1,90 @@
+{
+  "audio_seconds": 121.78,
+  "health": {
+    "ok": true,
+    "version": "1.0.0",
+    "engine": {
+      "whisperCli": true,
+      "ffmpeg": true,
+      "model": true,
+      "modelBytes": 147951465,
+      "decode": {
+        "threads": 8,
+        "beamSize": 5,
+        "bestOf": 5,
+        "noFallback": false,
+        "maxContext": 0,
+        "carryPrompt": false,
+        "source": "default"
+      }
+    }
+  },
+  "status": "completed",
+  "processing_ms": 7215,
+  "wall_seconds": 7.326,
+  "segments": 24,
+  "progress_values": [
+    0,
+    20,
+    43,
+    65,
+    90,
+    100
+  ],
+  "min_coverage": 0.577,
+  "missing_utterances": [
+    "FLEURS-1561"
+  ],
+  "seam_checks": [
+    {
+      "id": "FLEURS-1513",
+      "coverage": 0.8
+    },
+    {
+      "id": "FLEURS-1521",
+      "coverage": 1.0
+    },
+    {
+      "id": "FLEURS-1526",
+      "coverage": 0.897
+    },
+    {
+      "id": "FLEURS-1531",
+      "coverage": 0.824
+    },
+    {
+      "id": "FLEURS-1533",
+      "coverage": 0.966
+    },
+    {
+      "id": "FLEURS-1539",
+      "coverage": 0.8
+    },
+    {
+      "id": "FLEURS-1540",
+      "coverage": 0.781
+    },
+    {
+      "id": "FLEURS-1551",
+      "coverage": 1.0
+    },
+    {
+      "id": "FLEURS-1552",
+      "coverage": 0.857
+    },
+    {
+      "id": "FLEURS-1554",
+      "coverage": 0.714
+    },
+    {
+      "id": "FLEURS-1558",
+      "coverage": 0.941
+    },
+    {
+      "id": "FLEURS-1561",
+      "coverage": 0.577
+    }
+  ],
+  "hyp": "阿根廷仪拥有世界顶尖的马球队和球员奥文明 太空中的卫星接到电话后几乎是立刻将其反射回去 如果冬季去北集会南极地区旅游,你就能体验到职业 即一段时间内太阳不会从地平线上升起 东非岛屿 卫予北 东非岛屿 卫予北 东非岛屿 卫予非洲 东海岸外的印度羊上 许多常见格式 例如APS格式系列 都与这个常宽比相同或相当接近 驾文化群体中的成员 常常会向将性的利用独特的形式风格来表明他们的成员身份 包括时尚服装局址和黑化 原则上 荡传佛教师是非常简单的 他包括昆达李尼余家 明响和普世之爱的方法 他们仍在努力确定这次撞击的规模 以及对地球的影响 会图分析的结果将发布在工网上 他称他制作了一个外费门铃 在组织能够创新前领导必须创造一处一种创新文化 分享知识并进行优组织的学习 大多数地区都能做到舒适街市的日本 烤子腿小八车",
+  "raw_segments": 10
+}

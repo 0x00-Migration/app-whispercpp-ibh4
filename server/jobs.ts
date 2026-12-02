@@ -5,6 +5,7 @@ import { cpus } from 'node:os'
 import { basename, join, relative, isAbsolute } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { Segment } from './srt.ts'
+import { toSimplified } from './t2s.ts'
 
 export type Language = 'zh' | 'en'
 export type JobStatus = 'queued' | 'converting' | 'transcribing' | 'completed' | 'failed' | 'canceled'
@@ -103,6 +104,8 @@ export interface DecodeSettings {
   beamSize: number
   bestOf: number
   noFallback: boolean
+  maxContext: number
+  carryPrompt: boolean
 }
 
 interface DecodeSettingsInternal extends DecodeSettings {
@@ -240,13 +243,17 @@ export class JobManager {
       process.env.WHISPER_THREADS ||
         process.env.WHISPER_BEAM_SIZE ||
         process.env.WHISPER_BEST_OF ||
-        process.env.WHISPER_NO_FALLBACK,
+        process.env.WHISPER_NO_FALLBACK ||
+        process.env.WHISPER_MAX_CONTEXT ||
+        process.env.WHISPER_CARRY_PROMPT,
     )
     return {
       threads: envInt('WHISPER_THREADS', defaultThreads, 1, 64),
       beamSize: envInt('WHISPER_BEAM_SIZE', 5, 1, 16),
       bestOf: envInt('WHISPER_BEST_OF', 5, 1, 16),
       noFallback: process.env.WHISPER_NO_FALLBACK === '1',
+      maxContext: envInt('WHISPER_MAX_CONTEXT', 0, -1, 4096),
+      carryPrompt: process.env.WHISPER_CARRY_PROMPT === '1',
       source: hasEnv ? 'env' : 'default',
     }
   }
@@ -757,6 +764,8 @@ export class JobManager {
       '--print-progress',
     ]
     if (decode.noFallback) args.push('-nf')
+    if (decode.maxContext >= 0) args.push('-mc', String(decode.maxContext))
+    if (decode.carryPrompt) args.push('--carry-initial-prompt')
     if (job.language === 'zh' && zhPrompt()) args.push('--prompt', zhPrompt())
     return this.spawnStep(job, this.tool('whisper-cli'), args, '识别失败，请重试或换一段音频。', (line) => {
       const match = /progress\s*=\s*(\d+)%/.exec(line)
@@ -886,6 +895,8 @@ export class JobManager {
         retask.jsonBase,
       ]
       if (decode.noFallback) whisperArgs.push('-nf')
+      if (decode.maxContext >= 0) whisperArgs.push('-mc', String(decode.maxContext))
+      if (decode.carryPrompt) whisperArgs.push('--carry-initial-prompt')
       if (job.language === 'zh' && zhPrompt()) whisperArgs.push('--prompt', zhPrompt())
       await this.spawnRetask(job, retask, this.tool('whisper-cli'), whisperArgs, '单句重新识别失败。')
       if (retask.canceled) return
@@ -992,11 +1003,12 @@ export class JobManager {
     }
     const list = Array.isArray(data.transcription) ? data.transcription : []
     const separator = language === 'zh' ? '' : ' '
-    return list
+    const text = list
       .map((item) => String(item.text ?? '').replace(/\s+/g, ' ').trim())
       .filter(Boolean)
       .join(separator)
       .trim()
+    return language === 'zh' ? toSimplified(text) : text
   }
 
   private async cleanupTemporaryFiles(job: Job): Promise<void> {
@@ -1044,11 +1056,14 @@ export class JobManager {
         const startMs =
           typeof item.offsets?.from === 'number' ? item.offsets.from : parseTimestamp(item.timestamps?.from ?? '')
         const endMs = typeof item.offsets?.to === 'number' ? item.offsets.to : parseTimestamp(item.timestamps?.to ?? '')
+        const rawText = String(item.text ?? '').replace(/\s+/g, ' ').trim()
+        const text = job.language === 'zh' ? toSimplified(rawText) : rawText
         return {
           id: index + 1,
           startMs,
           endMs: Math.max(endMs, startMs + 1),
-          text: String(item.text ?? '').replace(/\s+/g, ' ').trim(),
+          text,
+          ...(text !== rawText ? { rawText } : {}),
         }
       })
       .filter((segment) => segment.text.length > 0)

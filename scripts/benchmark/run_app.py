@@ -105,13 +105,15 @@ def start_backend(run_dir: Path, env_overrides: dict) -> tuple[subprocess.Popen,
 
 
 def run(args) -> Path:
-    manifest_path = ROOT / "benchmark" / "manifest.json"
+    manifest_path = Path(args.manifest)
     expected_hash = manifest_sha256(manifest_path)
-    frozen = (ROOT / "benchmark" / "manifest.sha256").read_text(encoding="utf-8").split()[0]
-    if expected_hash != frozen:
-        raise SystemExit(f"manifest hash mismatch: {expected_hash} != {frozen}")
+    hash_path = manifest_path.with_suffix(".sha256")
+    if hash_path.exists():
+        frozen = hash_path.read_text(encoding="utf-8").split()[0]
+        if expected_hash != frozen:
+            raise SystemExit(f"manifest hash mismatch: {expected_hash} != {frozen}")
     manifest = load_manifest(manifest_path)
-    if manifest.get("seed") != 42 or not manifest.get("frozen"):
+    if manifest_path.name == "manifest.json" and (manifest.get("seed") != 42 or not manifest.get("frozen")):
         raise SystemExit("manifest is not the frozen seed-42 manifest")
     samples = [item for item in manifest["samples"] if item["group"] == args.split]
     if args.languages:
@@ -142,6 +144,8 @@ def run(args) -> Path:
             "WHISPER_BEAM_SIZE": args.beam,
             "WHISPER_BEST_OF": args.best,
             "WHISPER_NO_FALLBACK": "1" if args.no_fallback else None,
+            "WHISPER_MAX_CONTEXT": args.max_context,
+            "WHISPER_CARRY_PROMPT": "1" if args.carry_prompt else None,
             "WHISPER_ZH_PROMPT": args.zh_prompt,
         },
     )
@@ -198,11 +202,14 @@ def run(args) -> Path:
             (raw_dir / f"{sample['id']}.json").write_text(json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
             segments = job.get("segments") or []
             hyp = " ".join(str(segment.get("text") or "").strip() for segment in segments).strip()
+            raw_hyp = " ".join(
+                str(segment.get("rawText") or segment.get("text") or "").strip() for segment in segments
+            ).strip()
             if status != "completed" or not hyp:
                 failure = 1
                 if not error:
                     error = job.get("error") or ("empty output" if not hyp else f"status {status}")
-            scored = score_pair(sample["language"], sample["ref"], hyp)
+            scored = score_pair(sample["language"], sample["ref"], hyp, raw_hyp if raw_hyp != hyp else None)
             srt_checked = 0
             srt_matches = ""
             if status == "completed" and srt_checked_by_language.get(sample["language"], 0) < 3:
@@ -237,6 +244,7 @@ def run(args) -> Path:
                 "segments": len(segments),
                 "ref": sample["ref"],
                 "hyp": hyp,
+                "raw_hyp": raw_hyp,
                 "error": error,
                 "srt_checked": srt_checked,
                 "srt_matches": srt_matches,
@@ -292,6 +300,8 @@ def run(args) -> Path:
         "beam": args.beam,
         "best": args.best,
         "no_fallback": args.no_fallback,
+        "max_context": args.max_context,
+        "carry_prompt": args.carry_prompt,
         "zh_prompt": args.zh_prompt,
         "health_decode": (health.get("engine") or {}).get("decode"),
         "manifest_sha256": expected_hash,
@@ -305,13 +315,16 @@ def run(args) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", default=str(ROOT / "benchmark" / "manifest.json"))
     parser.add_argument("--config", required=True)
-    parser.add_argument("--split", choices=["dev", "blind"], default="dev")
+    parser.add_argument("--split", default="dev")
     parser.add_argument("--languages", default="en,zh")
     parser.add_argument("--threads", type=int, default=None)
     parser.add_argument("--beam", type=int, default=None)
     parser.add_argument("--best", type=int, default=None)
     parser.add_argument("--no-fallback", action="store_true")
+    parser.add_argument("--max-context", type=int, default=None)
+    parser.add_argument("--carry-prompt", action="store_true")
     parser.add_argument("--zh-prompt", default=None)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--timeout", type=int, default=180)

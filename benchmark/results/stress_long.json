@@ -175,273 +175,234 @@
         "beamSize": 5,
         "bestOf": 5,
         "noFallback": false,
+        "maxContext": 0,
+        "carryPrompt": false,
         "source": "default"
       }
     }
   },
   "language": "en",
-  "upload_seconds": 0.055,
-  "wall_seconds": 12.863,
+  "upload_seconds": 0.053,
+  "wall_seconds": 11.354,
   "status": "completed",
-  "processing_ms": 12661,
-  "rtf": 0.0638,
+  "processing_ms": 11069,
+  "rtf": 0.0563,
   "progress_values": [
     0,
     14,
     25,
-    38,
-    51,
-    64,
-    79,
-    93,
+    39,
+    53,
+    67,
+    81,
+    94,
+    99,
     100
   ],
   "events": [
     {
-      "at": "2026-12-01T17:28:53.874Z",
+      "at": "2026-12-02T00:47:38.543Z",
       "type": "process_start",
-      "detail": "ffmpeg pid=54449"
+      "detail": "ffmpeg pid=45"
     },
     {
-      "at": "2026-12-01T17:28:54.038Z",
+      "at": "2026-12-02T00:47:38.696Z",
       "type": "process_exit",
       "detail": "ffmpeg code=0 signal=null"
     },
     {
-      "at": "2026-12-01T17:28:54.042Z",
+      "at": "2026-12-02T00:47:38.700Z",
       "type": "process_start",
-      "detail": "whisper-cli pid=54466"
+      "detail": "whisper-cli pid=62"
     },
     {
-      "at": "2026-12-01T17:28:56.424Z",
+      "at": "2026-12-02T00:47:40.945Z",
       "type": "progress",
       "detail": "14%"
     },
     {
-      "at": "2026-12-01T17:28:57.957Z",
+      "at": "2026-12-02T00:47:42.278Z",
       "type": "progress",
       "detail": "25%"
     },
     {
-      "at": "2026-12-01T17:28:58.846Z",
+      "at": "2026-12-02T00:47:43.447Z",
       "type": "progress",
-      "detail": "38%"
+      "detail": "39%"
     },
     {
-      "at": "2026-12-01T17:29:00.189Z",
+      "at": "2026-12-02T00:47:44.748Z",
       "type": "progress",
-      "detail": "51%"
+      "detail": "53%"
     },
     {
-      "at": "2026-12-01T17:29:01.801Z",
+      "at": "2026-12-02T00:47:46.008Z",
       "type": "progress",
-      "detail": "64%"
+      "detail": "67%"
     },
     {
-      "at": "2026-12-01T17:29:03.339Z",
+      "at": "2026-12-02T00:47:47.330Z",
       "type": "progress",
-      "detail": "79%"
+      "detail": "81%"
     },
     {
-      "at": "2026-12-01T17:29:05.236Z",
+      "at": "2026-12-02T00:47:48.671Z",
       "type": "progress",
-      "detail": "93%"
+      "detail": "94%"
     },
     {
-      "at": "2026-12-01T17:29:06.497Z",
+      "at": "2026-12-02T00:47:49.575Z",
       "type": "progress",
       "detail": "99%"
     },
     {
-      "at": "2026-12-01T17:29:06.524Z",
+      "at": "2026-12-02T00:47:49.601Z",
       "type": "process_exit",
       "detail": "whisper-cli code=0 signal=null"
     },
     {
-      "at": "2026-12-01T17:29:06.529Z",
+      "at": "2026-12-02T00:47:49.606Z",
       "type": "completed",
-      "detail": "segments=40 processingMs=12661"
+      "detail": "segments=40 processingMs=11069"
     }
   ],
   "segments": 40,
-  "hyp": "He has gone and gone for good, answered polychrome who had managed to squeeze into the room beside the dragon and had witnessed the occurrences with much interest. Ten seconds, just thrust and perry and victory to the stronger. Week followed week. These two beings led a happy life in that hovel. He was that child's day, and she was his prop. Anyway, he would never allow one of his horses to be put to such a strain. I was delighted with the country and the manner of life. I was to see the sheep not necessarily close at hand, or to get them in a single mob, but to see enough of them here and there to feel easy that nothing had gone wrong. This was no difficult matter, for there were not above 800 of them, and being all breeding used they were pretty quiet. At such time its height seems much less, as if crouching and weary, it were taking rest. It is 3 or 4 miles long and terminates at an elevation of about 9,500 feet above sea level, in moraines sprinkled ice cliffs 60 feet high. The ducks, less weary, kept their places merely swimming in and out through openings in the rushes, rippling the glassy water and raising spangles in their wake. Udon Kiyote, whom his thoughts far more than hunger kept awake, could not close an eye, and roamed in fancy to and fro through all sorts of places. \"Evil to him that thinks otherwise,\" said Mr. Morton, \"for who holds church government and ceremonies as the exclusive gauge of Christian faith are moral for two?\" They held conventables in the open fields, and being treated with great violence in cruelty by the Scottish government, more than once took arms during those rains. These intruders are very peculiar people remarked a man in the crowd. \"According to all appearance, industrious manipulators of children had worked upon his face. \"We are in London,\" said Ursus, \"we must be prepared for the gentry.\" An extraordinary wave of emotions swept over the south, carrying everybody with it. Harry, feeling pride but not showing it, saluted and left the room, going at once to Madame Dulanese, where he had left his baggage. \"All idolization makes life poor.\" Comrade Osipin's face twitched with exasperation. In any case, he had not the time. Down below in the quiet narrow street measured footsteps approach the house, then died away unhurried infirm, as if the passerby had started to pace out all eternity from gas lamp to gas nap in a night without end. And the drowsy ticking of the old clock on the landing, they came distinctly audible in the bedroom. If I had known they were coming tonight, I would have seen to it that he went to bed at the same time I did.",
+  "hyp": "He has gone and gone for good, answered polychrome who had managed to squeeze into the room beside the dragon and had witnessed the occurrences with much interest. Ten seconds, just thrust and perry and victory to the stronger. Week followed week. These two beings led a happy life in that hovel. He was that child's day, and she was his prop. Anyway he would never allow one of his horses to be put to such a strain. I was delighted with the country and the manner of life. I was to see the sheep not necessarily close at hand, or to get them in a single mob, but to see enough of them here and there to feel easy that nothing had gone wrong. This was no difficult matter, for there were not above 800 of them, and being all breeding they were pretty quiet. On the dayus, under the golden dome, the king cried out again, racked by awful paroxisms. So I believe I shall go back at least for a while and see what I can do. At such time its height seems much less, as if crouching and weary, it were taking rest. It is three or four miles long long, and terminates at an elevation of about 9,500 feet above sea level, in moraines sprinkled ice cliffs 60 feet high. The ducks, less wary, kept their places merely swimming in and out through openings in the rushes, rippling the glassy water and raising spangles in their wake. \"But don Quixote, whom his thoughts far more than hunger kept awake, could not close an eye and roamed in fancy, too, and fro, through all sorts of places.\" \"Evil to him that thinks otherwise,\" said Mr. Morton, \"for who holds church government and ceremonies as the exclusive gauge of Christian faith are moral for two?\" They held conventables in the open fields and, being treated with great violence and cruelty by the Scottish government, more than once took arms during those rains. These intruders are very peculiar people remarked to man in the crowd. According to all appearance, industrious manipulators of children had worked upon his face. \"We are in London,\" said Ursus, \"we must be prepared for the gentry.\" An extraordinary wave of emotions swept over the south, carrying everybody with it. Harry, feeling pride but not showing it, saluted and left the room, going at once to Madame do Linneys where he had left his baggage. All idolization makes life poorer. Comrade Osipin's face twitched with exasperation. In any case, he had not the time. Down below in the quiet narrow street measured footsteps approach the house, then died away unhurried infirm as if the passerby had started to pace out all eternity from gas lamp to gas nap in a night without end. the drowsy ticking of the old clock on the landing that came distinctly audible in the bedroom. If I had known they were coming tonight, I would have seen to it that he went to bed at the same time I did.",
   "seam_checks": [
     {
       "id": "LS-1272-135031-0001",
-      "occurrences": 1,
-      "seam_start": 0.0,
-      "seam_end": 11.13
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-1272-141231-0016",
-      "occurrences": 1,
-      "seam_start": 11.48,
-      "seam_end": 13.33
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-1272-141231-0020",
-      "occurrences": 0,
-      "seam_start": 13.68,
-      "seam_end": 18.0
+      "coverage": 0.889,
+      "occurrences": 0
     },
     {
       "id": "LS-174-168635-0013",
-      "occurrences": 1,
-      "seam_start": 18.35,
-      "seam_end": 24.22
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-174-168635-0022",
-      "occurrences": 0,
-      "seam_start": 24.57,
-      "seam_end": 28.905
+      "coverage": 0.9,
+      "occurrences": 0
     },
     {
       "id": "LS-1993-147964-0001",
-      "occurrences": 1,
-      "seam_start": 29.255,
-      "seam_end": 34.005
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-2412-153948-0005",
-      "occurrences": 1,
-      "seam_start": 34.355,
-      "seam_end": 37.495
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-2412-153948-0006",
-      "occurrences": 0,
-      "seam_start": 37.845,
-      "seam_end": 54.46
+      "coverage": 0.932,
+      "occurrences": 0
     },
     {
       "id": "LS-251-118436-0014",
-      "occurrences": 0,
-      "seam_start": 54.81,
-      "seam_end": 61.495
+      "coverage": 0.875,
+      "occurrences": 0
     },
     {
       "id": "LS-251-136532-0021",
-      "occurrences": 0,
-      "seam_start": 61.845,
-      "seam_end": 68.395
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-3000-15664-0009",
-      "occurrences": 1,
-      "seam_start": 68.745,
-      "seam_end": 76.72
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-3000-15664-0017",
-      "occurrences": 0,
-      "seam_start": 77.07,
-      "seam_end": 91.155
+      "coverage": 0.8,
+      "occurrences": 0
     },
     {
       "id": "LS-3000-15664-0032",
-      "occurrences": 0,
-      "seam_start": 91.505,
-      "seam_end": 102.405
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-3576-138058-0001",
-      "occurrences": 0,
-      "seam_start": 102.755,
-      "seam_end": 113.535
+      "coverage": 0.966,
+      "occurrences": 0
     },
     {
       "id": "LS-5338-24640-0002",
-      "occurrences": 0,
-      "seam_start": 113.885,
-      "seam_end": 123.715
+      "coverage": 0.808,
+      "occurrences": 0
     },
     {
       "id": "LS-5338-24640-0008",
-      "occurrences": 0,
-      "seam_start": 124.065,
-      "seam_end": 134.145
+      "coverage": 0.926,
+      "occurrences": 0
     },
     {
       "id": "LS-5338-284437-0005",
-      "occurrences": 1,
-      "seam_start": 134.495,
-      "seam_end": 139.705
+      "coverage": 0.917,
+      "occurrences": 0
     },
     {
       "id": "LS-5895-34615-0003",
-      "occurrences": 1,
-      "seam_start": 140.055,
-      "seam_end": 146.66
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-5895-34629-0009",
-      "occurrences": 1,
-      "seam_start": 147.01,
-      "seam_end": 151.705
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-6295-244435-0013",
-      "occurrences": 0,
-      "seam_start": 152.055,
-      "seam_end": 158.765
+      "coverage": 0.923,
+      "occurrences": 0
     },
     {
       "id": "LS-6295-244435-0017",
-      "occurrences": 0,
-      "seam_start": 159.115,
-      "seam_end": 167.665
+      "coverage": 0.958,
+      "occurrences": 0
     },
     {
       "id": "LS-777-126732-0000",
-      "occurrences": 0,
-      "seam_start": 168.015,
-      "seam_end": 170.755
+      "coverage": 0.8,
+      "occurrences": 0
     },
     {
       "id": "LS-777-126732-0033",
-      "occurrences": 0,
-      "seam_start": 171.105,
-      "seam_end": 174.76
+      "coverage": 0.833,
+      "occurrences": 0
     },
     {
       "id": "LS-777-126732-0046",
-      "occurrences": 1,
-      "seam_start": 175.11,
-      "seam_end": 177.355
+      "coverage": 1.0,
+      "occurrences": 1
     },
     {
       "id": "LS-777-126732-0063",
-      "occurrences": 0,
-      "seam_start": 177.705,
-      "seam_end": 195.875
+      "coverage": 0.862,
+      "occurrences": 0
     },
     {
       "id": "LS-777-126732-0069",
-      "occurrences": 0,
-      "seam_start": 196.225,
-      "seam_end": 201.17
+      "coverage": 0.923,
+      "occurrences": 0
     }
   ],
-  "missing_utterances": [
-    "LS-1272-141231-0020",
-    "LS-174-168635-0022",
-    "LS-2412-153948-0006",
-    "LS-251-118436-0014",
-    "LS-251-136532-0021",
-    "LS-3000-15664-0017",
-    "LS-3000-15664-0032",
-    "LS-3576-138058-0001",
-    "LS-5338-24640-0002",
-    "LS-5338-24640-0008",
-    "LS-6295-244435-0013",
-    "LS-6295-244435-0017",
-    "LS-777-126732-0000",
-    "LS-777-126732-0033",
-    "LS-777-126732-0063",
-    "LS-777-126732-0069"
-  ],
+  "missing_utterances": [],
   "duplicated_utterances": [],
+  "min_coverage": 0.8,
   "srt": {
     "blocks": 40,
     "text_matches_segments": true,
@@ -449,7 +410,7 @@
     "overlaps": 0,
     "within_duration": true,
     "first_start": 0.0,
-    "last_end": 200.96
+    "last_end": 200.92
   },
   "cancel": {
     "requested": true,
@@ -461,7 +422,7 @@
   },
   "recovery": {
     "status": "completed",
-    "wall_seconds": 1.76,
+    "wall_seconds": 1.759,
     "segments": 2
   }
 }

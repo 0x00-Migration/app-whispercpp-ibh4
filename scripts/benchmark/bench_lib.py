@@ -88,7 +88,7 @@ def edit_counts(ref: list[str], hyp: list[str]) -> tuple[int, int, int]:
     return subs, dels, ins
 
 
-def score_pair(language: str, ref_text: str, hyp_text: str) -> dict:
+def score_pair(language: str, ref_text: str, hyp_text: str, raw_hyp_text: str | None = None) -> dict:
     if language == "en":
         ref_norm = norm_en(ref_text)
         hyp_norm = norm_en(hyp_text)
@@ -105,7 +105,7 @@ def score_pair(language: str, ref_text: str, hyp_text: str) -> dict:
         unit = "char"
         if has_t2s():
             raw_ref = norm_zh(ref_text, t2s=False)
-            raw_hyp = norm_zh(hyp_text, t2s=False)
+            raw_hyp = norm_zh(raw_hyp_text if raw_hyp_text is not None else hyp_text, t2s=False)
             raw_s, raw_d, raw_i = edit_counts(list(raw_ref), list(raw_hyp))
         else:
             raw_ref = raw_hyp = None
