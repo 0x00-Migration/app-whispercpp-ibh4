@@ -292,4 +292,5 @@ acdev test benchmark/benchmark-samples.e2e.ts
 
 - **采用 D**：英文短句不变、长音频接缝改善；中文在开发集和新鲜确认集上都改善，显示为简体。
 - 第一轮候选 C（贪心解码）仍不采用；中文提示词 p3/p4、beam3、sns、et2.8 等均未采用。
+- 本轮代码提交 `cd2b7bd`，GitHub Actions `Check and build` 通过：<https://github.com/0x00-Migration/app-whispercpp-ibh4/actions/runs/46782950069>。
 - 局限：中文 `rawText` 仍为繁体；如果下游需要原始繁简混合文本，可读取 `rawText`。D 的确认集不是新的严格盲测；真实 Dopame OS/GPU 未验证。
