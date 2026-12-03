@@ -303,8 +303,8 @@ JSON
 - 包大小：231,834,914 字节（约 221 MiB；`du` 块占用 222M）。
 - 运行依赖：x86_64 Linux，CPU 支持 AVX2；不需要 NVIDIA 驱动或 CUDA。
 - 全新克隆构建：通过，资源 SHA-256 一致。
-- GitHub Actions：功能提交 `2572a3f` 的 “Check and build” 全部步骤成功（安装 acdev、准备资源、22 项单测、`acdev check --platform linux`、`acdev build`、上传产物）；产物 `package-2572a3f...` 压缩后约 169.8 MB。
-- CI 链接：https://github.com/0x00-Migration/app-whispercpp-ibh4/actions/runs/46867732098
+- GitHub Actions：提交 `769b7c1` 的 “Check and build” 全部步骤成功（安装 acdev 1.2.3、准备资源、22 项单测、`acdev check --platform linux`、`acdev build`、上传产物）；产物 `package-769b7c1...` 压缩后约 169.8 MB。
+- CI 链接：https://github.com/0x00-Migration/app-whispercpp-ibh4/actions/runs/47154381185
 - 最终提交号：以仓库 `main` 分支 HEAD 为准；README 结果回填会再触发一次仅文档变更的 CI。
 
 CI 通过只代表模板检查和构建成功，不代表官方环境验收通过。
