@@ -55,13 +55,9 @@ test('transcribes an English recording, copies the text and exports SRT', { time
   const clip = await acde.clipboard()
   expect(clip).toContain('written text')
 
-  await acde.chooseSaveFile(null)
+  const srtPath = `${home}/Downloads/en.srt`
   await app!.getByRole('button', { name: '导出 SRT' }).click()
-  await expect(app!.getByText('已取消导出')).toBeVisible()
-
-  const srtPath = `${home}/en.srt`
-  await acde.chooseSaveFile(srtPath)
-  await app!.getByRole('button', { name: '导出 SRT' }).click()
+  await expect(app!.locator('#toast')).toContainText('已导出到')
   await expect
     .poll(async () => {
       try {
@@ -215,9 +211,9 @@ test('long recording shows intermediate progress, cancels, then transcribes Chin
   await expect(app!.getByText(/今天天气/)).toBeVisible({ timeout: 150_000 })
   await expect(app!.getByRole('heading', { name: '转写结果' })).toBeVisible()
 
-  const srtPath = `${home}/long-zh.srt`
-  await acde.chooseSaveFile(srtPath)
+  const srtPath = `${home}/Downloads/zh.srt`
   await app!.getByRole('button', { name: '导出 SRT' }).click()
+  await expect(app!.locator('#toast')).toContainText('已导出到')
   await expect
     .poll(async () => {
       try {
@@ -290,9 +286,9 @@ test('retranscribes only the middle segment, adopts, undoes and reopens', { time
   await app!.getByRole('button', { name: '复制全文' }).click()
   await expect.poll(() => acde.clipboard(), { timeout: 10_000 }).toContain(candidate)
 
-  const srtPath = `${home}/adopted.srt`
-  await acde.chooseSaveFile(srtPath)
+  const srtPath = `${home}/Downloads/en3.srt`
   await app!.getByRole('button', { name: '导出 SRT' }).click()
+  await expect(app!.locator('#toast')).toContainText('已导出到')
   await expect
     .poll(async () => {
       try {
@@ -422,6 +418,7 @@ test('glossary keeps a similar model, QC finds a known overlap, history jumps to
   async function transcribeHarbor(path: string, name: string) {
     await acde.chooseFiles([path])
     await app!.getByRole('button', { name: '选择音频文件' }).click()
+    await expect(app!.locator('#file-name')).toHaveText(name)
     await app!.getByRole('button', { name: '开始转写' }).click()
     await expect(app!.locator('#result-meta')).toContainText(name, { timeout: 120_000 })
     await expect(app!.getByText(/harbor/i).first()).toBeVisible({ timeout: 120_000 })

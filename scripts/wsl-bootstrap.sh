@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Bootstrap the build environment inside WSL2 Ubuntu 22.04 (x86_64).
-# Installs: build deps, Bun 1.4.5 from the npm registry, acdev 0.1.3.
+# Installs: build deps, Bun 1.4.5 from the npm registry, acdev 1.2.3.
 set -euo pipefail
 
 BUN_VERSION=${BUN_VERSION:-1.4.5}
-ACDEV_VERSION=${ACDEV_VERSION:-0.1.3}
+ACDEV_VERSION=${ACDEV_VERSION:-1.2.3}
 
 export DEBIAN_FRONTEND=noninteractive
 

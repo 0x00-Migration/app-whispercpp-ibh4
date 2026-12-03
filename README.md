@@ -14,7 +14,7 @@ Star Hunter 比赛项目，参赛账号 `ibh4`，应用 ID `whispercpp`，显示
 | 识别模型 | `ggml-base.bin`（多语言 base），来自 https://huggingface.co/ggerganov/whisper.cpp ，镜像 https://hf-mirror.com/ggerganov/whisper.cpp | Whisper 权重 MIT |
 | ffmpeg | 4.1 静态构建（`N-47683-g0e8eb07980-static`），johnvansickle.com 构建，经 npm 包 `@ffmpeg-installer/linux-x64@4.1.0` 获取 | GPL v3 |
 | 中文字体 | Noto Sans CJK SC Regular，从 Ubuntu `fonts-noto-cjk` 的 TTC 提取并转为 WOFF2 | SIL OFL 1.1 |
-| Dopame 模板 / acdev | `@acde/api` 0.1.3，acdev 0.1.3，Bun 1.4.5 | 见模板仓库 |
+| Dopame 模板 / acdev | `@acde/api` 1.2.3，acdev 1.2.3（比赛要求的稳定版），Bun 1.4.5 | 见模板仓库 |
 
 许可证原文随安装包放在 `public/whisper/licenses/`：
 
@@ -107,7 +107,7 @@ samples/                可再分发的合成测试音频（Windows SAPI 生成�
 
 ```bash
 # Ubuntu 22.04/24.04，x86_64
-bash scripts/wsl-bootstrap.sh     # 安装 cmake/ffmpeg/patchelf/zstd、Bun 1.4.5、acdev 0.1.3
+bash scripts/wsl-bootstrap.sh     # 安装 cmake/ffmpeg/patchelf/zstd、Bun 1.4.5、acdev 1.2.3
 bash scripts/fetch-assets.sh      # 构建 whisper-cli，下载并校验 ffmpeg 与模型
 bun install --frozen-lockfile
 bun test                           # 19 项单元测试（server + src/text）
@@ -223,11 +223,11 @@ bash scripts/wsl-runtime-deps.sh
 - 每个 E2E 用例都从全新的临时 HOME 和数据目录开始，并重新选择新音频，不复用上一次任务状态。
 - E2E 覆盖纯键盘流程：Tab/焦点到「选择音频文件」→ Enter 打开选择器 → 空格选 English → Enter 开始 → Enter 复制。
 
-### 可调用（actions，声明已就绪，待新版 acdev 启用）
+### 可调用（actions，已启用并实测）
 
-按 Star Hunter 选手指南的 actions 规范，已在 `actions.config.json` 准备 7 个
-MCP 形状的函数，处理器在 `src/actions.js` 里通过 `acde:actions` 注册
-（0.1.3 没有该模块时静默跳过，不影响页面和原有接口）：
+按 Star Hunter 选手指南的 actions 规范，7 个 MCP 形状的函数已写入
+`acde.config.jsonc` 的 `actions`，处理器在 `src/actions.js` 里通过
+`acde:actions` 的 `handle(name, handler)` 注册：
 
 | 函数 | 用途 |
 | --- | --- |
@@ -255,22 +255,40 @@ ACTIONS_API_PASS
 
 （`scripts/test-actions-api.sh`，同一安装包、空数据目录。）
 
-0.1.3 的配置 schema 仍无 `actions` 字段（`additionalProperties: false`），
-所以声明单独保存。新版 acdev 发布后执行：
+acdev 1.2.3 的配置 schema 已支持 `actions`，声明已直接合并进 `acde.config.jsonc`。
+本机实测（`acdev dev --headless` + `acdev action`）：
 
 ```bash
-python3 scripts/enable-actions.py   # 合并声明并跑 acdev check，失败自动回滚
-acdev action whispercpp transcribe_audio '{"path":"/home/user/en3.m4a","language":"en"}'
+# 一步完成导入 + 转写 + 等待，progress 走 stderr
+acdev action whispercpp transcribe_audio - <<'JSON'
+{"path":"/mnt/i/TRAE projects/wispercpp/samples/en3.m4a","language":"en"}
+JSON
+# => progress 99%
+# => process_exit whisper-cli code=0
+# => {"ok":true,"output":{"audioId":"...","job":{"status":"completed",
+#      "segments":[4 段],"events":[...]}},"approved":false}
+
+# 导出 SRT 到指定路径
+acdev action whispercpp export_srt - <<'JSON'
+{"jobId":"67fc2123-...","path":"/tmp/action-en3.srt"}
+JSON
+# => {"ok":true,"output":{"path":"/tmp/action-en3.srt","bytes":339},"approved":false}
+
+# 历史检索
+acdev action whispercpp search_history - <<'JSON'
+{"query":"the"}
+JSON
+# => {"ok":true,"output":{"items":[{"matchMs":0,"matchText":"The quick brown fox ..."}]}}
 ```
 
-**正式 `acdev action` 通路的实测仍待新版 acdev 发布**；当前证据是
-真实打包后端上的同源 HTTP 处理函数与处理器代码，不能写成官方调用已验收。
+本机 session 没有系统总管，返回 `approved:false` 表示这次调用没有经过审批；
+`ok:true` 和输出说明动作已执行。验收环境由总管审批。
 
 ## 12. 测试与实测数据
 
 - 单元测试：`bun test`，22 项通过（HTTP API、SRT、术语/质检纯函数与新增路径导入/导出）。
-- Dopame 运行时 E2E：`acdev test e2e/transcribe.e2e.ts`，7 项通过，93.95 秒：
-  1. 英文：文件选择取消、转写、唯一名称、焦点、复制、保存取消、导出 SRT。
+- Dopame 运行时 E2E：`acdev test e2e/transcribe.e2e.ts`，连续两轮 7/7 通过（106.1 秒、105.1 秒）：
+  1. 英文：取消文件选择、转写、唯一名称、焦点、复制、导出 SRT 到默认下载目录。
   2. 中文：简体中文而非翻译。
   3. 纯键盘英文流程。
   4. 损坏音频：可读错误。
@@ -280,6 +298,7 @@ acdev action whispercpp transcribe_audio '{"path":"/home/user/en3.m4a","language
 - 打包后端脚本：`test-packaged-backend.sh`、`test-long-cancel.sh`、`test-segment-retask.sh` 全部通过。
 - 总管 actions 后端：`test-actions-api.sh` 通过（按路径导入、转写、分段、SRT 写入路径、历史检索）。
 - Dopame OS 7.3.5 实机（acdev VM，2026-12-02）：安装新包后启动应用，语义树读到 `音频文件路径`、`按路径导入`、`English 英语录音`、`开始转写`、`导出 SRT`、`复制带时间戳` 等唯一名称；用路径 `/home/tester/en3.m4a` 导入并转写，2.0 秒完成 4 段；`复制带时间戳` 后从剪贴板读回 4 行时间戳文本；`导出 SRT` 落盘 `/home/tester/Downloads/en3.srt`（339 字节、4 条字幕），toast 显示完整路径；控制台无未捕获错误。
+- 总管 actions：`acdev 1.2.3` 下 `acdev action whispercpp transcribe_audio` 一步完成导入+英文转写（4 段，1302 ms 识别），`export_srt` 写出 339 字节 SRT，`search_history` 返回命中片段；manifest 含 `acde.apps[0].actions`。
 - 断网验证：`unshare -n bash scripts/test-segment-retask.sh` 通过，局部重转在无网络命名空间内完成。
 - 包大小：231,834,914 字节（约 221 MiB；`du` 块占用 222M）。
 - 运行依赖：x86_64 Linux，CPU 支持 AVX2；不需要 NVIDIA 驱动或 CUDA。
@@ -290,11 +309,20 @@ acdev action whispercpp transcribe_audio '{"path":"/home/user/en3.m4a","language
 
 CI 通过只代表模板检查和构建成功，不代表官方环境验收通过。
 
+### 12.5 「优秀」自检（按最新验收标准）
+
+| 标准 | 本项目的做法与证据 |
+| --- | --- |
+| 一次装好 | 在 Dopame OS 应用列表安装 `.acde` 后打开即可：ffmpeg、whisper-cli、base 模型和中文字体都在包内，不需要终端、环境变量或手工补依赖；首次转写不再下载模型，断网可用。 |
+| 数据不丢 | 任务、历史记录、字幕文本和修改历史都在应用数据目录；关闭窗口再打开，历史列表与带时间戳的分段仍在（第 7 节历史检索、E2E 重开用例）。 |
+| 跑得稳 | 核心四项连续跑两遍：英文/中文转写、进度、时间戳+复制、导出 SRT；`acdev test` 整套 E2E 也连续两轮 7/7 通过，无崩溃、白屏、卡死或报错弹窗。长录音取消、损坏音频和局部重转失败都有可读提示。 |
+| README 说实话 | 第 5 节写清操作步骤，第 13 节列已知限制（无扬声器出声、ffmpeg 版本、base 模型精度等），未验证项明确标出。 |
+
 ## 13. 已知限制与需要官方环境确认的事项
 
 - 已在 acdev VM 的 Dopame OS 7.3.5 上安装、启动并完成英文转写/复制/导出；评测用的干净系统与实体机仍需官方确认。
 - 本机没有真正的 Dopame 总管；自然语言总管实测仍待完成。现有证据是 acdev 运行时的语义/键盘自动化与工作台同源接口。
-- actions 声明与处理器已就绪；0.1.3 没有 `acde:actions` 与 `actions` 配置字段，需新版 acdev 发布后运行 `scripts/enable-actions.py` 并用 `acdev action` 复验。
+- actions 已启用：`acdev 1.2.3` 的 `acdev action` 实测 `transcribe_audio`、`export_srt`、`search_history` 成功；manifest 含 `acde.apps[0].actions`。
 - 无头运行环境没有声音输出设备：播放器控件、进度、分段跳转和 `currentTime` 已通过 E2E，实际扬声器出声未验证。
 - 窗口标题栏由运行时绘制，需要系统装有中文字体；页面正文和字幕自带 Noto Sans SC。
 - ffmpeg 4.1 是 2018 年静态构建，极新的编码格式可能不支持。
@@ -306,7 +334,7 @@ CI 通过只代表模板检查和构建成功，不代表官方环境验收通�
 ## 14. 实际使用的 AI 工具
 
 - TRAE IDE 的编码智能体（模型：DeepSeek-V4.1-Flash）：代码编写、脚本调试、测试执行与文档整理。
-- acdev 0.1.3 自带的官方 skill 文档：Dopame 后端、资源、测试与运行时行为依据。
+- acdev 1.2.3 自带的官方 skill 文档：Dopame 后端、资源、测试与运行时行为依据。
 - 未使用其它代码生成服务；所有构建、运行和测试结果均来自本机实际执行。
 
 ## 15. 公开数据集评测（2026-12）

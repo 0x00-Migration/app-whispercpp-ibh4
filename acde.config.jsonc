@@ -1,4 +1,274 @@
 {
+  "actions": [
+  {
+    "name": "import_audio",
+    "description": "Import a local audio file by absolute path into the app. Returns audioId, fileName and size; use it before start_transcription, or use transcribe_audio to do both at once.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute path of a WAV, MP3, M4A, OGG, OPUS, FLAC or WEBM file"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "audioId": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        }
+      }
+    },
+    "annotations": {
+      "destructive": false,
+      "toolRisk": "readOnly"
+    }
+  },
+  {
+    "name": "start_transcription",
+    "description": "Start local whisper.cpp transcription for an imported audio file. language is en or zh. Returns the job with id and status; poll it with get_transcript.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "audioId": {
+          "type": "string",
+          "description": "audioId returned by import_audio"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "zh"
+          ],
+          "description": "Recognition language"
+        }
+      },
+      "required": [
+        "audioId",
+        "language"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "number"
+        }
+      }
+    },
+    "annotations": {
+      "destructive": false,
+      "toolRisk": "risky",
+      "longRunning": true
+    }
+  },
+  {
+    "name": "transcribe_audio",
+    "description": "One step: import an audio file by absolute path, start transcription and wait until it completes. Reports progress. Use language en for English recordings and zh for Chinese; the result contains timestamped segments.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute path of the audio file"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "zh"
+          ]
+        },
+        "wait": {
+          "type": "boolean",
+          "description": "Default true; false returns right after starting"
+        }
+      },
+      "required": [
+        "path",
+        "language"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "audioId": {
+          "type": "string"
+        },
+        "job": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "annotations": {
+      "destructive": false,
+      "toolRisk": "risky",
+      "longRunning": true
+    }
+  },
+  {
+    "name": "get_transcript",
+    "description": "Get a transcription job's status, progress, timestamped segments and event history by job id.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "number"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "annotations": {
+      "destructive": false,
+      "toolRisk": "readOnly"
+    }
+  },
+  {
+    "name": "export_srt",
+    "description": "Write the SRT subtitles of a completed job to a local absolute path and return the path and byte count.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "description": "Absolute path of the .srt file to write"
+        }
+      },
+      "required": [
+        "jobId",
+        "path"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        }
+      }
+    },
+    "annotations": {
+      "destructive": false,
+      "toolRisk": "risky"
+    }
+  },
+  {
+    "name": "cancel_transcription",
+    "description": "Cancel a running transcription job; its whisper-cli and ffmpeg processes are stopped and temporary files are cleaned.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "annotations": {
+      "destructive": false,
+      "toolRisk": "risky"
+    }
+  },
+  {
+    "name": "search_history",
+    "description": "Search past transcriptions by file name or subtitle text. Each result includes the matched segment time in milliseconds.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "annotations": {
+      "destructive": false,
+      "toolRisk": "readOnly"
+    }
+  }
+],
+
   "$schema": "./acde.config.schema.json",
   "type": "app",
   "id": "whispercpp",

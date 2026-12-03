@@ -316,7 +316,7 @@ async function startTranscription() {
     els.jobIds.textContent = `音频 ID ${shortId(job.audioId)} · 任务 ID ${shortId(job.id)}`
     els.jobIds.title = `音频 ID：${job.audioId}\n任务 ID：${job.id}`
     renderJob(job)
-    els.progressCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    els.progressCard.scrollIntoView({ block: 'nearest' })
     startPolling(job.id)
   } catch (error) {
     toast(error.message || '无法开始转写')
@@ -446,7 +446,7 @@ function renderResult(job) {
   setPlayLabel(false)
   els.emptyNote.hidden = job.segments.length > 0
   renderSegments(job)
-  els.resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  els.resultCard.scrollIntoView({ block: 'nearest' })
   const heading = els.resultCard.querySelector('h2')
   if (heading) {
     try {
@@ -784,7 +784,7 @@ function openRetaskPanel(item, segment, job) {
   closeButton.addEventListener('click', () => closeRetaskPanel(ctx, true))
   adoptButton.addEventListener('click', () => adoptRetask(ctx))
   discardButton.addEventListener('click', () => closeRetaskPanel(ctx, true))
-  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  panel.scrollIntoView({ block: 'nearest' })
   startInput.focus()
 }
 
@@ -1011,7 +1011,7 @@ function scrollSegmentIntoView(ms) {
   const segment = state.job?.segments.find((item) => ms >= item.startMs && ms < item.endMs)
   if (!segment) return
   const node = els.segments.querySelector(`[data-segment-id="${segment.id}"]`)
-  if (node) node.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  if (node) node.scrollIntoView({ block: 'center' })
 }
 
 function highlightActiveSegment() {
@@ -1077,14 +1077,14 @@ async function exportSrt() {
 function toggleGlossary() {
   els.glossaryPanel.hidden = !els.glossaryPanel.hidden
   if (!els.glossaryPanel.hidden) {
-    els.glossaryPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    els.glossaryPanel.scrollIntoView({ block: 'nearest' })
     els.glossaryInput.focus()
   }
 }
 
 function toggleQc() {
   els.qcPanel.hidden = !els.qcPanel.hidden
-  if (!els.qcPanel.hidden) els.qcPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  if (!els.qcPanel.hidden) els.qcPanel.scrollIntoView({ block: 'nearest' })
 }
 
 function previewGlossary() {
